@@ -1,0 +1,63 @@
+# MatsukoEditor の main から 3 つのアプリを取ってきて、最新のリリースからダウンロードのページを作る。
+# 変わっていれば public/ を更新して push する。push すると、Cloudflare Pages が自動で公開し直す。
+name: Sync from MatsukoEditor
+
+on:
+  schedule:
+    - cron: '7 */6 * * *'   # 6 時間ごと
+  workflow_dispatch:        # Actions の画面から「Run workflow」ですぐ実行（MatsukoEditor からも呼べる）
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+env:
+  SRC_REPO: marimonokeshin/MatsukoEditor
+  SRC_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: アプリを取ってくる
+        run: |
+          raw() { curl -fsSL --retry 3 "https://raw.githubusercontent.com/${SRC_REPO}/${SRC_BRANCH}/$1?t=$(date +%s)" -o "$2"; }
+          raw src/yahibo-portal.html "$RUNNER_TEMP/portal.html"
+          raw src/yahibo-scenario-writer.html "$RUNNER_TEMP/sw.html"
+          raw src/matsuko-editor.html "$RUNNER_TEMP/editor.html"
+          mkdir -p public/app public/editor
+          cp "$RUNNER_TEMP/portal.html" public/app/index.html
+          node scripts/wrap-scenario.mjs "$RUNNER_TEMP/sw.html" public/scenario/index.html
+          node scripts/wrap-editor.mjs "$RUNNER_TEMP/editor.html" public/editor/index.html
+          for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do
+            raw "apps/editor/public-web/$f" "public/editor/$f"
+          done
+
+      - name: トップとダウンロードのページを作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${SRC_REPO}/releases/latest" -o "$RUNNER_TEMP/release.json" || rm -f "$RUNNER_TEMP/release.json"
+          node scripts/build-site.mjs "$RUNNER_TEMP/release.json"
+
+      - name: 変わっていれば push する
+        run: |
+          git add -A public
+          if git diff --cached --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync from ${SRC_REPO}@${SRC_BRANCH}"
+          git push
