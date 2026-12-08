@@ -29,11 +29,13 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS sessions (h TEXT PRIMARY KEY, pid TEXT NOT NULL, created INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid)',
   'CREATE TABLE IF NOT EXISTS tickets (t TEXT PRIMARY KEY, pj TEXT NOT NULL, w TEXT NOT NULL, exp INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, img TEXT NOT NULL, at INTEGER NOT NULL)',
 ];
 let ready = false;
 const PEER_MS = 9000;
 const MAX_DOC = 1800000; // D1 の 1 行の上限（約 2MB）より少し小さく
 const MAIN = 'main';
+const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限
 
 const ADMIN = '管理者';
 const VIEWER = '閲覧者';
@@ -172,11 +174,13 @@ async function listProjects(db, pid) {
   const out = [];
   for (const r of rows) {
     const id = r.path.split('/')[1];
-    const pj = await db.prepare('SELECT name, created FROM projects WHERE id = ?').bind(id).first();
+    const pj = await db.prepare('SELECT p.name, p.created, t.img, t.at FROM projects p LEFT JOIN thumbs t ON t.id = p.id WHERE p.id = ?').bind(id).first();
     if (!pj) continue;
     const n = await db.prepare("SELECT COUNT(*) AS n FROM docs WHERE col = ? AND data IS NOT NULL").bind('p/' + id + '/members').first();
     const me = JSON.parse(r.data);
-    out.push({ id, name: pj.name, created: pj.created, roles: roles(me), members: n.n });
+    const o = { id, name: pj.name, created: pj.created, roles: roles(me), members: n.n };
+    if (pj.img) { o.thumb = pj.img; o.edited = pj.at; }
+    out.push(o);
   }
   out.sort((a, b) => b.created - a.created);
   return out;
@@ -211,6 +215,7 @@ async function deleteProject(db, id) {
     db.prepare("DELETE FROM docs WHERE path LIKE ? ESCAPE '\\'").bind('p/' + id.replace(/[\\%_]/g, '\\$&') + '/%'),
     db.prepare('DELETE FROM projects WHERE id = ?').bind(id),
     db.prepare('DELETE FROM presence2 WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
   ]);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
@@ -268,6 +273,16 @@ async function inProject(req, db, pid, id, route) {
       db.prepare('INSERT INTO tickets (t, pj, w, exp) VALUES (?, ?, ?, ?)').bind(await sha(t), id, write.join(','), now + 60000),
     ]);
     return json({ ws: true, t, write });
+  }
+
+  if (route === 'thumb' && req.method === 'POST') {
+    // プロジェクトの一覧のサムネイル（Scenario Writer が作って送る）。閲覧者だけの人・ゲストは送れない
+    if (!member || (!open && !roles(me).some((r) => r !== VIEWER))) return json({ error: 'この操作の権限がありません' }, 403);
+    const b = await req.json().catch(() => ({}));
+    const img = typeof b.img === 'string' ? b.img : '';
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形が違います' }, 400);
+    await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET img = excluded.img, at = excluded.at').bind(id, img, Date.now()).run();
+    return json({ ok: true });
   }
 
   if (route === 'share' && req.method === 'POST') {
