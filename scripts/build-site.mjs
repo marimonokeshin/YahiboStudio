@@ -44,7 +44,7 @@ export function cards(r) {
 }
 
 /* ---------- 共通の部品 ---------- */
-const ICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">';
+const ICON = '<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">\n<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">';
 /* ロゴ（site/logo/）。見出しのマークは、ライトでは黒い背景、ダークでは白い背景（色は site.css） */
 const TILE = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8').trim();
 const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
@@ -204,6 +204,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   copyFileSync(join(root, 'site', 'site.css'), join(pub, 'site.css'));
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));
+  copyFileSync(join(root, 'site', 'logo', 'favicon.ico'), join(pub, 'favicon.ico'));
   copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
   copyFileSync(join(root, 'site', 'logo', 'matsuko-editor.png'), join(pub, 'matsuko-editor.png'));
   console.log('build-site: public/index.html・public/downloads/index.html・public/guide/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
