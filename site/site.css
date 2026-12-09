@@ -96,11 +96,41 @@ a{color:inherit;text-decoration:none}
 .gsec li a{color:var(--ac)}
 .lg.gn{background:var(--bg3);color:var(--tx)}
 .lg.gn svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gmore{margin:10px 0 0}.gmore a{color:var(--ac);font-weight:500}
+.gh{font-size:18px;margin:0 0 12px}
+.gcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.gcard{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--dv);border-radius:10px;background:var(--bg1);color:var(--tx);text-decoration:none}
+.gcard:hover{border-color:var(--bd)}
+.gcard b{font-size:15px}.gcard span:not(.lg){color:var(--tx2);font-size:13px;line-height:1.6}
+.gpage{max-width:1120px}
+.crumb{font-size:13px;color:var(--mu);margin:0 0 14px}.crumb a{color:var(--ac)}
+.ghead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.ghead .lg{width:56px;height:56px;border-radius:13px;font-size:26px;flex:none}
+.ghead>div{flex:1;min-width:0}.ghead h1{margin:0 0 4px}.ghead p{margin:0;color:var(--tx2);line-height:1.7}
+.gd{padding:26px 0;border-top:1px solid var(--dv);scroll-margin-top:72px}
+.gd h2{font-size:21px;margin:0 0 8px}
+.gd>p{color:var(--tx2);line-height:1.8;margin:0 0 14px}
+.gfig{margin:0 0 14px}
+.gfig img{display:block;width:100%;height:auto;border:1px solid var(--dv);border-radius:8px;background:#000}
+.gfig.ph{display:flex;gap:16px;flex-wrap:wrap}
+.gfig img.ph{width:260px;max-width:calc(50% - 8px);border-radius:18px}
+.gdl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 18px;margin:0}
+.gdl dt{font-weight:700}.gdl dd{margin:0;color:var(--tx2);line-height:1.7}
+.gnext{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:24px;border-top:1px solid var(--dv)}
+.gnext a{padding:4px 14px;border:1px solid var(--bd);border-radius:16px;font-size:13px;text-decoration:none;color:var(--tx)}
 @media (max-width:860px){
+  .gcards{grid-template-columns:1fr}
+
   .apps,.os{grid-template-columns:1fr}
   .flow{grid-template-columns:1fr 1fr}
 }
 @media (max-width:700px){
+  .ghead{display:grid;grid-template-columns:56px 1fr;gap:12px 14px}
+  .ghead .b{grid-column:1/-1;justify-self:start}
+  .ghead h1{font-size:22px}
+  .gdl{grid-template-columns:1fr;gap:2px}
+  .gdl dd{margin-bottom:8px}
+
   .wrap{padding:0 16px}
   .nav .wrap{gap:12px;height:56px}
   .links{display:none}

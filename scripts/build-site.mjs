@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GUIDES } from './guide-content.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -150,7 +151,7 @@ function downloads(r) {
 
 /* ---------- 使い方 ---------- */
 function guide() {
-  const sec = (id, icon, t, items) => `<section class="gsec" id="${id}">${icon ? icon : ''}<div class="g"><h2>${t}</h2><ol>${items.map((x) => `<li>${x}</li>`).join('')}</ol></div></section>`;
+  const sec = (id, icon, t, items, more) => `<section class="gsec" id="${id}">${icon ? icon : ''}<div class="g"><h2>${t}</h2><ol>${items.map((x) => `<li>${x}</li>`).join('')}</ol>${more ? `<p class="gmore"><a href="${more}">詳しい使い方（画像つき）</a></p>` : ''}</div></section>`;
   const num = (n) => `<span class="lg gn" aria-hidden="true">${n}</span>`;
   return page({
     title: '使い方 - Yahibo Studio',
@@ -159,6 +160,8 @@ function guide() {
     body: `<main><div class="wrap guide">
   <h1>使い方</h1>
   <nav class="toc" aria-label="目次"><a href="#start">はじめての方へ</a><a href="#scenario">Scenario Writer</a><a href="#editor">Matsuko Editor</a><a href="#team">チームとプロジェクト</a></nav>
+  <h2 class="gh">アプリごとの詳しい使い方</h2>
+  <div class="gcards">${GUIDES.map((g) => `<a class="gcard" href="/guide/${g.slug}/">${gicon(g.icon)}<b>${h(g.name)}</b><span>${h(g.desc)}</span></a>`).join('')}</div>
   ${sec('start', num(1), 'はじめての方へ', [
     '<b>Yahibo Studio Portal を開く</b>「<a href="/app/">アプリを開く</a>」からアクセスします。アプリとプロジェクトの入り口です。',
     '<b>ログインする</b>学校・職場・個人の Microsoft アカウントでログインします。',
@@ -173,7 +176,7 @@ function guide() {
     '<b>台本</b>行ごとに、話者・セリフ・映像を入力します。',
     '<b>メモ</b>チーム内の連絡事項やアイデアを記録します。',
     '<b>書き出し</b>台本などを印刷用や、Matsuko Editor 連携用のファイルとして書き出せます。',
-  ])}
+  ], '/guide/scenario/')}
   ${sec('editor', '<span class="lg me" aria-hidden="true">M</span>', 'Matsuko Editor の使い方', [
     '<b>開く</b>ブラウザで使う場合は <a href="/editor/">Matsuko Editor</a> を開き、デスクトップ版は「<a href="/downloads/">ダウンロード</a>」から入手します。',
     '<b>メディア</b>動画・画像・音声などの素材を読み込みます。',
@@ -181,7 +184,7 @@ function guide() {
     '<b>カット・編集</b>タイムラインに素材を並べ、カットや結合、テキスト・トランジションの追加を行います。',
     '<b>エフェクト・オーディオ</b>色調の調整や視覚効果を加え、音量や音声バランスを整えます。',
     '<b>出力</b>編集した内容を動画ファイルとして書き出します。',
-  ])}
+  ], '/guide/editor/')}
   ${sec('team', '<span class="lg gn" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 4.5 1.7 4.5 4.5"/></svg></span>', 'チームとプロジェクトの使い方', [
     '<b>メンバーを招待する</b>管理者は、プロジェクトのメンバー管理画面で招待コードを発行します。「拡大表示」で、プロジェクターに大きく映せます。',
     '<b>参加する</b>Portal の「招待コードで参加」から、招待コードと表示名を入力します。',
@@ -189,6 +192,37 @@ function guide() {
     '<b>同時に編集</b>同じプロジェクトを開いているメンバーの変更が、リアルタイムで反映されます。',
     '<b>ゲスト</b>管理者が閲覧専用リンクを作成すると、ログインしていない人も閲覧できます。',
   ])}
+</div></main>`,
+  });
+}
+
+/* ---------- 使い方：アプリごとの詳しいページ（中身は scripts/guide-content.mjs、画像は site/guide/img/） ---------- */
+function gicon(k) {
+  if (k === 'po') return PO;
+  return k === 'sw' ? '<span class="lg sw" aria-hidden="true">S</span>' : '<span class="lg me" aria-hidden="true">M</span>';
+}
+function gimg(name, alt, cls = '') {
+  const phone = cls === 'ph';
+  return `<img${cls ? ` class="${cls}"` : ''} src="/guide/img/${name}.webp" alt="${h(alt)}" width="${phone ? 390 : 1440}" height="${phone ? 664 : 900}" loading="lazy" decoding="async">`;
+}
+function guidePage(g) {
+  const body = g.secs.map((x) => {
+    const fig = x.img ? `<figure class="gfig"><a href="/guide/img/${x.img}.webp">${gimg(x.img, x.alt)}</a></figure>` :
+      x.phone ? `<figure class="gfig ph">${x.phone.map((n, i) => gimg(n, x.alt + (x.phone.length > 1 ? `（${i + 1}）` : ''), 'ph')).join('')}</figure>` : '';
+    const items = x.items ? `<dl class="gdl">${x.items.map(([a, b]) => `<dt>${h(a)}</dt><dd>${h(b)}</dd>`).join('')}</dl>` : '';
+    return `<section class="gd" id="${x.id}"><h2>${h(x.t)}</h2><p>${h(x.p)}</p>${fig}${items}</section>`;
+  }).join('\n');
+  const others = GUIDES.filter((o) => o !== g).map((o) => `<a href="/guide/${o.slug}/">${h(o.name)}</a>`).join('');
+  return page({
+    title: `${g.name} の使い方 - Yahibo Studio`,
+    desc: `${g.name} の使い方。${g.desc}`,
+    cur: 'guide',
+    body: `<main><div class="wrap guide gpage">
+  <p class="crumb"><a href="/guide/">使い方</a> ／ ${h(g.name)}</p>
+  <div class="ghead">${gicon(g.icon)}<div><h1>${h(g.name)} の使い方</h1><p>${h(g.desc)}</p></div><a class="b pri" href="${g.open.href}">${h(g.open.label)}</a></div>
+  <nav class="toc" aria-label="目次">${g.secs.map((x) => `<a href="#${x.id}">${h(x.t)}</a>`).join('')}</nav>
+  ${body}
+  <nav class="gnext" aria-label="ほかのアプリの使い方"><b>ほかのアプリの使い方</b>${others}</nav>
 </div></main>`,
   });
 }
@@ -201,6 +235,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(pub, 'downloads', 'index.html'), downloads(rel));
   mkdirSync(join(pub, 'guide'), { recursive: true });
   writeFileSync(join(pub, 'guide', 'index.html'), guide());
+  mkdirSync(join(pub, 'guide', 'img'), { recursive: true });
+  for (const g of GUIDES) {
+    mkdirSync(join(pub, 'guide', g.slug), { recursive: true });
+    writeFileSync(join(pub, 'guide', g.slug, 'index.html'), guidePage(g));
+    for (const x of g.secs) for (const n of [x.img, ...(x.phone || [])].filter(Boolean)) copyFileSync(join(root, 'site', 'guide', 'img', n + '.webp'), join(pub, 'guide', 'img', n + '.webp'));
+  }
   copyFileSync(join(root, 'site', 'site.css'), join(pub, 'site.css'));
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));
