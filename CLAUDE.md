@@ -21,3 +21,17 @@
   - 変える前に作ったプロジェクト（中身を入れたもの）を、新しい版で開いて中身が同じことを確かめる。
   - 共同作業の処理を変えたときは、2 つのブラウザで同じプロジェクトを開いて確かめる。
 - 報告では、データ（D1・Yjs・API の形）に触ったか・触っていないかを、はっきり書く。
+
+## 使い方のページ（/guide/）と画像
+
+- 文：`scripts/guide-content.mjs`（アプリごとの詳しいページ）と `scripts/build-site.mjs` の `guide()`（/guide/ のまとめ）。文は「〜します」「〜できます」でそろえる。
+- 画像：`site/guide/img/*.webp`。実際のアプリの画面を `scripts/guide-shots.mjs` で撮ったもの。手で作った画像は置かない。
+- アプリが変わると、同期（sync.yml）が画像を自動で撮り直して push する（`site/guide/img/.apps` の値で、変わったかを調べる）。
+- 撮れなかったときは、前の画像のまま公開し、Actions の実行に警告が出る。そのときは、画面の作りに合わせて `guide-shots.mjs` の手順（押すボタン・見出しの名前など）を直す。
+- 手元で撮るとき（`public/` にアプリが入っている状態で）：
+  ```
+  npm i --no-save playwright && npx playwright install --with-deps chromium
+  node scripts/guide-shots.mjs --force        # すべて
+  node scripts/guide-shots.mjs --force sw-    # 名前の一部で絞る
+  ```
+- 機能が増えた・名前が変わったときは、`guide-content.mjs` の文も直す。新しい画像は `guide-shots.mjs` の手順に足し、`guide-content.mjs` から名前で使う。

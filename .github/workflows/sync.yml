@@ -46,6 +46,29 @@ jobs:
             raw "apps/editor/public-portal/$f" "public/app/$f"
           done
 
+      # 使い方（/guide/）の画像を、アプリが変わったときだけ撮り直す（scripts/guide-shots.mjs）。
+      # 撮れなかったときは前の画像のまま公開を続け、警告を出す（画面の作りが変わったら、guide-shots.mjs の手順を直す）
+      - name: 使い方の画像を撮り直すかを調べる
+        id: need
+        run: node scripts/guide-shots.mjs --need >> "$GITHUB_OUTPUT"
+
+      - name: 使い方の画像を撮り直す
+        if: steps.need.outputs.need == '1'
+        id: shots
+        continue-on-error: true
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -q fonts-noto-cjk
+          node scripts/guide-shots.mjs
+
+      - name: 撮れなかった画像があれば知らせる
+        if: steps.shots.outcome == 'failure'
+        run: |
+          echo "::warning::使い方の画像の一部を撮れませんでした。前の画像のまま公開します。scripts/guide-shots.mjs の手順を、今の画面に合わせて直してください。"
+          echo "### 使い方の画像の一部を撮れませんでした" >> "$GITHUB_STEP_SUMMARY"
+          echo "前の画像のまま公開します。ログの「使い方の画像を撮り直す」を見て、scripts/guide-shots.mjs を直してください。" >> "$GITHUB_STEP_SUMMARY"
+
       - name: トップとダウンロードのページを作る
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,7 +79,7 @@ jobs:
 
       - name: 変わっていれば push する
         run: |
-          git add -A public
+          git add -A public site/guide/img
           if git diff --cached --quiet; then
             echo "変更なし"
             exit 0
