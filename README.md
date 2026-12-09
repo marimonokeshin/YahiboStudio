@@ -10,7 +10,7 @@ Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Studio Portal）のサ
 | --- | --- | --- |
 | `/` | トップ | `scripts/build-site.mjs`・`site/` |
 | `/downloads/` | ダウンロード（最新のリリースから作る。使っている OS の版を大きく出す） | `scripts/build-site.mjs`・`site/` |
-| `/app/` | Yahibo Studio Portal | MatsukoEditor の `src/yahibo-portal.html` |
+| `/app/` | Yahibo Studio Portal（PWA：ホーム画面・アプリとしてインストールできる） | MatsukoEditor の `src/yahibo-portal.html`（manifest とアイコンは `apps/editor/public-portal/`） |
 | `/scenario/` | Scenario Writer（`?p=プロジェクト`・`?v=ゲストのキー`） | MatsukoEditor の `src/yahibo-scenario-writer.html`（`scripts/wrap-scenario.mjs`） |
 | `/editor/` | Matsuko Editor | MatsukoEditor の `src/matsuko-editor.html`（`scripts/wrap-editor.mjs`） |
 | `/api/` | ログイン・プロジェクト・共同作成 | `functions/api/[[path]].js` |
