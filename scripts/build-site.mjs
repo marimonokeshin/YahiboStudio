@@ -46,7 +46,10 @@ export function cards(r) {
 /* ---------- 共通の部品 ---------- */
 const ICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">';
 /* ロゴ（site/logo/）。見出しのマークは、ライトでは黒い背景、ダークでは白い背景（色は site.css） */
-const MARK = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8').trim().replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
+const TILE = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8').trim();
+const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
+/* Yahibo Studio Portal のアイコン（サイトのロゴと同じ） */
+const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<svg focusable="false" ') + '</span>';
 function page({ title, desc, cur, body }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
@@ -74,7 +77,7 @@ ${ICON}
 ${body}
 <footer class="foot"><div class="wrap">
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
-  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/app/">Yahibo Portal</a></div>
+  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/app/">Yahibo Studio Portal</a></div>
   <div><b>サポート</b><a href="/downloads/">ダウンロード</a><a href="${REL_PAGE}">リリースノート</a></div>
   <div><b>開発</b><a href="${GITHUB}">GitHub</a></div>
 </div></footer>
@@ -102,7 +105,7 @@ function top() {
   <div class="apps">
     <div class="app"><span class="lg sw" aria-hidden="true">S</span><h3>Scenario Writer</h3><p>企画書・構成・絵コンテ・台本。チームで同じ欄を同時に書けます。</p><div class="r"><a class="b pri" href="/scenario/">ブラウザーで開く</a></div></div>
     <div class="app"><span class="lg me" aria-hidden="true">M</span><h3>Matsuko Editor</h3><p>動画編集。台本の行とつながり、字幕・音声もまとめて仕上げます。</p><div class="r"><a class="b pri" href="/editor/">ブラウザーで開く</a><a class="b" href="/downloads/">ダウンロード</a></div></div>
-    <div class="app"><span class="lg po" aria-hidden="true">P</span><h3>Yahibo Portal</h3><p>アプリとプロジェクトの入り口。更新もここからまとめて。</p><div class="r"><a class="b pri" href="/app/">開く</a></div></div>
+    <div class="app">${PO}<h3>Yahibo Studio Portal</h3><p>アプリとプロジェクトの入り口。更新もここからまとめて。</p><div class="r"><a class="b pri" href="/app/">開く</a></div></div>
   </div>
 </div></section>
 <section class="sec band"><div class="wrap">
@@ -124,18 +127,18 @@ function downloads(r) {
     const first = c.win || c.mac || c.linux;
     inner = `<div class="ver">バージョン ${h(r.ver)}・${h(r.date)}・<a href="${h(r.notes)}">リリースノート</a></div>
   <div class="big" id="big"><span class="lg me" aria-hidden="true">M</span><div class="g"><div class="t">${h(first ? first.t : '')}</div><div class="ds">${h(first ? first.ds : '')}</div></div><div class="bs">${first ? first.bs.map((b, i) => `<a class="b xl${i ? '' : ' pri'}" href="${h(b.url)}">${h(b.label)}</a>`).join('') : ''}</div></div>
-  <div class="inc"><div><span class="lg me" aria-hidden="true">M</span>Matsuko Editor</div><div><span class="lg sw" aria-hidden="true">S</span>Scenario Writer</div><div><span class="lg po" aria-hidden="true">P</span>Yahibo Portal</div></div>
+  <div class="inc"><div><span class="lg me" aria-hidden="true">M</span>Matsuko Editor</div><div><span class="lg sw" aria-hidden="true">S</span>Scenario Writer</div><div>${PO}Yahibo Studio Portal</div></div>
   <div class="os">
     <div><h3>Windows</h3>${row('インストーラー（.exe）', r.win)}</div>
     <div><h3>Mac</h3>${row('Apple シリコン（.dmg）', r.macArm)}${row('Intel（.dmg）', r.macIntel)}</div>
     <div><h3>Linux</h3>${row('AppImage', r.appimage)}${row('Debian・Ubuntu（.deb）', r.deb)}</div>
   </div>
-  <p class="note">1 回のインストールで 3 つのアプリが入ります。インストールしたあとの更新は、Yahibo Portal の「更新」から行えます。ブラウザー版はインストールなしで使えます。</p>
+  <p class="note">1 回のインストールで 3 つのアプリが入ります。インストールしたあとの更新は、Yahibo Studio Portal の「更新」から行えます。ブラウザー版はインストールなしで使えます。</p>
   <script type="application/json" id="rel">${JSON.stringify({ cards: c }).replace(/</g, '\\u003c')}</script>`;
   }
   return page({
     title: 'ダウンロード - Yahibo Studio',
-    desc: 'Matsuko Editor（Scenario Writer・Yahibo Portal つき）のデスクトップ版のダウンロード。Windows・Mac・Linux。',
+    desc: 'Matsuko Editor（Scenario Writer・Yahibo Studio Portal つき）のデスクトップ版のダウンロード。Windows・Mac・Linux。',
     cur: 'downloads',
     body: `<main><div class="wrap dl">
   <h1>ダウンロード</h1>

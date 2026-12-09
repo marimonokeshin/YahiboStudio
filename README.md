@@ -1,6 +1,6 @@
 # Yahibo Studio
 
-Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Portal）のサイトです。Cloudflare Pages で公開します。今は仮の住所 `yahibostudio.pages.dev`。ドメイン（`yahibo.〇〇`）を取ったら、つなぎ替えます。
+Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Studio Portal）のサイトです。Cloudflare Pages で公開します。今は仮の住所 `yahibostudio.pages.dev`。ドメイン（`yahibo.〇〇`）を取ったら、つなぎ替えます。
 
 計画：MatsukoEditor の `docs/web-suite-plan.md`
 
@@ -10,7 +10,7 @@ Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Portal）のサイト�
 | --- | --- | --- |
 | `/` | トップ | `scripts/build-site.mjs`・`site/` |
 | `/downloads/` | ダウンロード（最新のリリースから作る。使っている OS の版を大きく出す） | `scripts/build-site.mjs`・`site/` |
-| `/app/` | Yahibo Portal | MatsukoEditor の `src/yahibo-portal.html` |
+| `/app/` | Yahibo Studio Portal | MatsukoEditor の `src/yahibo-portal.html` |
 | `/scenario/` | Scenario Writer（`?p=プロジェクト`・`?v=ゲストのキー`） | MatsukoEditor の `src/yahibo-scenario-writer.html`（`scripts/wrap-scenario.mjs`） |
 | `/editor/` | Matsuko Editor | MatsukoEditor の `src/matsuko-editor.html`（`scripts/wrap-editor.mjs`） |
 | `/api/` | ログイン・プロジェクト・共同作成 | `functions/api/[[path]].js` |
