@@ -45,8 +45,8 @@ export function cards(r) {
 
 /* ---------- 共通の部品 ---------- */
 const ICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">';
-/* ロゴ（site/logo/）。見出しには Y の形だけを、文字の色で出す */
-const MARK = readFileSync(join(root, 'site', 'logo', 'yahibo-mark.svg'), 'utf8').trim().replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
+/* ロゴ（site/logo/）。見出しのマークは、ライトでは黒い背景、ダークでは白い背景（色は site.css） */
+const MARK = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8').trim().replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
 function page({ title, desc, cur, body }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
