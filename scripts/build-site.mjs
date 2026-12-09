@@ -44,7 +44,9 @@ export function cards(r) {
 }
 
 /* ---------- 共通の部品 ---------- */
-const ICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+const ICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">';
+/* ロゴ（site/logo/）。見出しには Y の形だけを、文字の色で出す */
+const MARK = readFileSync(join(root, 'site', 'logo', 'yahibo-mark.svg'), 'utf8').trim().replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
 function page({ title, desc, cur, body }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
@@ -64,7 +66,7 @@ ${ICON}
 <body>
 <!-- 生成物：scripts/build-site.mjs で作る。直接編集しない（元は scripts/build-site.mjs と site/） -->
 <header class="nav"><div class="wrap">
-  <a class="brand" href="/"><span class="mk" aria-hidden="true">Y</span>Yahibo Studio</a>
+  <a class="brand" href="/">${MARK}Yahibo Studio</a>
   <nav class="links" aria-label="サイト">${link('/#apps', 'アプリ', 'top')}${link('/downloads/', 'ダウンロード', 'downloads')}<a href="${REL_PAGE}">リリースノート</a></nav>
   <span class="sp"></span>
   <div class="acct" id="acct"><a class="b pri" href="/app/">アプリを開く</a></div>
@@ -142,7 +144,6 @@ function downloads(r) {
   });
 }
 
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><path d="M9 8l7 9 7-9M16 17v8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>\n';
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const f = process.argv[2];
@@ -152,6 +153,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(pub, 'downloads', 'index.html'), downloads(rel));
   copyFileSync(join(root, 'site', 'site.css'), join(pub, 'site.css'));
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
-  writeFileSync(join(pub, 'favicon.svg'), FAVICON);
+  copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));
+  copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
   console.log('build-site: public/index.html・public/downloads/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
 }

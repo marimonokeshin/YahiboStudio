@@ -23,6 +23,7 @@ Yahibo Studio（Matsuko Editor・Scenario Writer・Yahibo Portal）のサイト�
   - `public/_headers`：毎回確かめに行くようにして、更新がすぐ届くようにする
 - `.github/workflows/sync.yml`：6 時間ごとに MatsukoEditor の main から 3 つのアプリを取ってきて、最新のリリースからダウンロードのページを作り、変わっていれば push する。すぐ反映したいときは、Actions →「Sync from MatsukoEditor」→「Run workflow」
 - `site/`：トップ・ダウンロードの見た目（`site.css`）と動き（`site.js`）
+- `site/logo/`：ロゴ。`yahibo-mark.svg`（Y の形だけ・文字の色）、`yahibo-icon-dark.svg`・`yahibo-icon-light.svg`（アプリアイコン：ダーク・ライト）と、その 1024px の PNG、`favicon.svg`（OS のテーマで切り替わる）、`apple-touch-icon.png`
 - `scripts/`：ページを作るスクリプト
 - `functions/`：サーバー（Cloudflare Pages Functions ＋ D1）。`functions/_config.js` は Microsoft のログインのクライアント ID
 - `collab/`：同時編集の元のコード（`client/`）と、そのサーバー（`worker/`：Cloudflare Worker ＋ Durable Object）
