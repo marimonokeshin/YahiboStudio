@@ -70,7 +70,7 @@ ${ICON}
 <!-- 生成物：scripts/build-site.mjs で作る。直接編集しない（元は scripts/build-site.mjs と site/） -->
 <header class="nav"><div class="wrap">
   <a class="brand" href="/">${MARK}Yahibo Studio</a>
-  <nav class="links" aria-label="サイト">${link('/#apps', 'アプリ', 'top')}${link('/downloads/', 'ダウンロード', 'downloads')}<a href="${REL_PAGE}">リリースノート</a></nav>
+  <nav class="links" aria-label="サイト">${link('/#apps', 'アプリ', 'top')}${link('/downloads/', 'ダウンロード', 'downloads')}${link('/guide/', '使い方', 'guide')}<a href="${REL_PAGE}">リリースノート</a></nav>
   <span class="sp"></span>
   <div class="acct" id="acct"><a class="b pri" href="/app/">アプリを開く</a></div>
 </div></header>
@@ -78,7 +78,7 @@ ${body}
 <footer class="foot"><div class="wrap">
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
   <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/app/">Yahibo Studio Portal</a></div>
-  <div><b>サポート</b><a href="/downloads/">ダウンロード</a><a href="${REL_PAGE}">リリースノート</a></div>
+  <div><b>サポート</b><a href="/guide/">使い方</a><a href="/downloads/">ダウンロード</a><a href="${REL_PAGE}">リリースノート</a></div>
   <div><b>開発</b><a href="${GITHUB}">GitHub</a></div>
 </div></footer>
 <script src="/site.js"></script>
@@ -148,15 +148,63 @@ function downloads(r) {
 }
 
 
+/* ---------- 使い方 ---------- */
+function guide() {
+  const sec = (id, icon, t, items) => `<section class="gsec" id="${id}">${icon ? icon : ''}<div class="g"><h2>${t}</h2><ol>${items.map((x) => `<li>${x}</li>`).join('')}</ol></div></section>`;
+  const num = (n) => `<span class="lg gn" aria-hidden="true">${n}</span>`;
+  return page({
+    title: '使い方 - Yahibo Studio',
+    desc: 'Yahibo Studio の使い方。はじめての方へ、Scenario Writer・Matsuko Editor の使い方、チームとプロジェクトの使い方。',
+    cur: 'guide',
+    body: `<main><div class="wrap guide">
+  <h1>使い方</h1>
+  <nav class="toc" aria-label="目次"><a href="#start">はじめての方へ</a><a href="#scenario">Scenario Writer</a><a href="#editor">Matsuko Editor</a><a href="#team">チームとプロジェクト</a></nav>
+  ${sec('start', num(1), 'はじめての方へ', [
+    '<b>Yahibo Studio Portal を開く</b><a href="/app/">アプリを開く</a> から。アプリとプロジェクトの入り口です。',
+    '<b>ログインする</b>学校・職場・個人の Microsoft アカウントでログインします。',
+    '<b>プロジェクトを作る・参加する</b>「新規プロジェクト」で作るか、もらった招待コードで「参加」します。',
+    '<b>台本を書く</b>Scenario Writer で企画書・構成・絵コンテ・台本を書きます。',
+    '<b>動画を編集する</b>Matsuko Editor で素材を並べて編集し、書き出します。',
+  ])}
+  ${sec('scenario', '<span class="lg sw" aria-hidden="true">S</span>', 'Scenario Writer の使い方', [
+    '<b>企画書</b>番組の名前・ねらい・内容などをまとめます。',
+    '<b>構成・進捗</b>シーンを並べて、それぞれの進み具合を管理します。',
+    '<b>絵コンテ</b>シーンごとに絵と説明を並べます。',
+    '<b>台本</b>行ごとに、話す人・せりふ・映像を書きます。',
+    '<b>メモ</b>チームの連絡やアイデアを残します。',
+    '<b>書き出し</b>台本などを印刷用や、Matsuko Editor とつなぐためのファイルにできます。',
+  ])}
+  ${sec('editor', '<span class="lg me" aria-hidden="true">M</span>', 'Matsuko Editor の使い方', [
+    '<b>開く</b>ブラウザーで使うときは <a href="/editor/">Matsuko Editor</a> を、パソコンのアプリは <a href="/downloads/">ダウンロード</a> から。',
+    '<b>メディア</b>動画・画像・音声の素材を読み込みます。',
+    '<b>台本</b>Scenario Writer の台本の連携ファイルを読み込み、台本の行と映像をつなげます。',
+    '<b>カット・編集</b>タイムラインに素材を並べ、切る・つなぐ・テキストやトランジションを足します。',
+    '<b>エフェクト・オーディオ</b>色や効果を付け、音量や音声のエフェクトを整えます。',
+    '<b>出力</b>動画のファイルとして書き出します。',
+  ])}
+  ${sec('team', '<span class="lg gn" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 4.5 1.7 4.5 4.5"/></svg></span>', 'チームとプロジェクトの使い方', [
+    '<b>メンバーを呼ぶ</b>管理者は、プロジェクトのメンバーの画面で招待コードを出します。「拡大表示」で、プロジェクターに大きく映せます。',
+    '<b>参加する</b>Portal の「参加」に招待コードと表示名を入れます。',
+    '<b>役割</b>管理者がメンバーごとに役割（企画担当・台本担当など）を決めます。役割ごとに書ける場所が決まります。',
+    '<b>同時に編集</b>同じプロジェクトを開いている人の変更が、そのまま見えます。',
+    '<b>ゲスト</b>管理者が閲覧のリンクを作ると、ログインしない人も見るだけできます。',
+  ])}
+</div></main>`,
+  });
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const f = process.argv[2];
   const rel = f && existsSync(f) ? readRelease(JSON.parse(readFileSync(f, 'utf8'))) : null;
   mkdirSync(join(pub, 'downloads'), { recursive: true });
   writeFileSync(join(pub, 'index.html'), top());
   writeFileSync(join(pub, 'downloads', 'index.html'), downloads(rel));
+  mkdirSync(join(pub, 'guide'), { recursive: true });
+  writeFileSync(join(pub, 'guide', 'index.html'), guide());
   copyFileSync(join(root, 'site', 'site.css'), join(pub, 'site.css'));
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));
   copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
-  console.log('build-site: public/index.html・public/downloads/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
+  copyFileSync(join(root, 'site', 'logo', 'matsuko-editor.png'), join(pub, 'matsuko-editor.png'));
+  console.log('build-site: public/index.html・public/downloads/index.html・public/guide/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
 }
