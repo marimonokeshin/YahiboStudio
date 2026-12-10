@@ -1,7 +1,7 @@
 // Yahibo Studio のサイトのページ（トップ・ダウンロード）を public/ に作る。
 // 使い方：node scripts/build-site.mjs [最新のリリースの JSON]
 //   JSON は GitHub の API（repos/marimonokeshin/MatsukoEditor/releases/latest）の返事。なければ、ダウンロードは GitHub のリリースのページへのリンクだけにする
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES } from './guide-content.mjs';
@@ -51,7 +51,11 @@ const TILE = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8')
 const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
 /* Yahibo Studio Portal のアイコン（サイトのロゴと同じ） */
 const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<svg focusable="false" ') + '</span>';
-function page({ title, desc, cur, body }) {
+/* サイトの URL（検索エンジン用の canonical・サイトマップ） */
+const SITE = 'https://yahibostudio.pages.dev';
+/* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/） */
+const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/'];
+function page({ title, desc, cur, body, path }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
 <html lang="ja">
@@ -62,6 +66,9 @@ function page({ title, desc, cur, body }) {
 <meta name="description" content="${h(desc)}">
 <meta property="og:title" content="${h(title)}">
 <meta property="og:description" content="${h(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yahibo Studio">
+${path ? `<link rel="canonical" href="${SITE + path}">\n<meta property="og:url" content="${SITE + path}">` : ''}
 <meta name="theme-color" content="#141414">
 ${ICON}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
@@ -92,6 +99,7 @@ ${body}
 function top() {
   return page({
     title: 'Yahibo Studio',
+    path: '/',
     desc: '企画書・構成・台本を共同で書き、そのまま動画編集へ。ブラウザーでも、パソコンのアプリでも使えます。',
     cur: 'top',
     body: `<main>
@@ -139,6 +147,7 @@ function downloads(r) {
   }
   return page({
     title: 'ダウンロード - Yahibo Studio',
+    path: '/downloads/',
     desc: 'Matsuko Editor（Scenario Writer・Yahibo Studio Portal つき）のデスクトップ版のダウンロード。Windows・Mac・Linux。',
     cur: 'downloads',
     body: `<main><div class="wrap dl">
@@ -155,6 +164,7 @@ function guide() {
   const num = (n) => `<span class="lg gn" aria-hidden="true">${n}</span>`;
   return page({
     title: '使い方 - Yahibo Studio',
+    path: '/guide/',
     desc: 'Yahibo Studio の使い方。はじめての方へ、Scenario Writer・Matsuko Editor の使い方、チームとプロジェクトの使い方。',
     cur: 'guide',
     body: `<main><div class="wrap guide">
@@ -215,6 +225,7 @@ function guidePage(g) {
   const others = GUIDES.filter((o) => o !== g).map((o) => `<a href="/guide/${o.slug}/">${h(o.name)}</a>`).join('');
   return page({
     title: `${g.name} の使い方 - Yahibo Studio`,
+    path: '/guide/' + g.slug + '/',
     desc: `${g.name} の使い方。${g.desc}`,
     cur: 'guide',
     body: `<main><div class="wrap guide gpage">
@@ -241,6 +252,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     writeFileSync(join(pub, 'guide', g.slug, 'index.html'), guidePage(g));
     for (const x of g.secs) for (const n of [x.img, ...(x.phone || [])].filter(Boolean)) copyFileSync(join(root, 'site', 'guide', 'img', n + '.webp'), join(pub, 'guide', 'img', n + '.webp'));
   }
+  // 検索エンジン用：robots.txt とサイトマップ
+  writeFileSync(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  writeFileSync(join(pub, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + PAGES().map((u) => `  <url><loc>${SITE + u}</loc></url>\n`).join('') + '</urlset>\n');
+  // Google Search Console などの所有権の確認のファイル（site/verify/ に置いたものを、そのまま公開する）
+  const vd = join(root, 'site', 'verify');
+  if (existsSync(vd)) for (const n of readdirSync(vd)) if (/^[\w.-]+\.(html|txt|xml)$/.test(n)) copyFileSync(join(vd, n), join(pub, n));
   copyFileSync(join(root, 'site', 'site.css'), join(pub, 'site.css'));
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));
