@@ -108,7 +108,7 @@ function top() {
     title: 'Yahibo Studio｜企画・台本から動画編集まで、チームで映像制作',
     path: '/',
     // 検索結果にサイト名として「Yahibo Studio」を出す
-    ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Yahibo Studio', url: SITE + '/' },
+    ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Yahibo Studio', alternateName: ['YahiboStudio', 'Yahibo'], url: SITE + '/' },
     desc: '企画書・構成・キャスト・絵コンテ・台本をチームで同時に作成し、そのまま動画編集まで進められる映像制作のアプリです。ブラウザでも、Windows・Mac・Linux のアプリでも使えます。',
     cur: 'top',
     body: `<main>
