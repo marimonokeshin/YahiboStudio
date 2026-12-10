@@ -54,6 +54,7 @@ function push() {
   ensureIds(s.rows, 'row');
   ensureIds(s.cards, 'crd');
   ensureIds(s.memos, 'memo');
+  if (Array.isArray(s.cast)) ensureIds(s.cast, 'cst');
   doc.transact(() => {
     for (const k of SECS) if (can(k)) putSec(doc, k, JSON.parse(JSON.stringify(secVal(k))));
   }, LOCAL);
@@ -76,6 +77,7 @@ function fieldOf(el) {
   if (d.sc) return pick('scenes', d.sc);
   if (d.r) return pick('rows', d.r);
   if (d.cc !== undefined) { const x = s.cards[+d.cc]; return x ? { sec: 'cards', id: x.id, f: 'cap' } : null; }
+  if (d.ca && s.cast) return pick('cast', d.ca);
   return null;
 }
 
@@ -88,6 +90,7 @@ function elementOf(fd) {
   if (fd.sec === 'scenes') return document.querySelector('[data-sc="' + i + ':' + fd.f + '"]');
   if (fd.sec === 'rows') return document.querySelector('[data-r="' + i + ':' + fd.f + '"]');
   if (fd.sec === 'cards' && fd.f === 'cap') return document.querySelector('[data-cc="' + i + '"]');
+  if (fd.sec === 'cast') return document.querySelector('[data-ca="' + i + ':' + fd.f + '"]');
   return null;
 }
 
@@ -161,7 +164,7 @@ function valueFor(el) {
 }
 
 function updateFields(focused, sel) {
-  const els = document.querySelectorAll('#view [data-p],#view [data-sc],#view [data-r],#view [data-cc]');
+  const els = document.querySelectorAll('#view [data-p],#view [data-sc],#view [data-r],#view [data-cc],#view [data-ca]');
   for (const el of els) {
     if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) continue;
     const v = valueFor(el);
@@ -453,6 +456,8 @@ W.YSWC = {
   start,
   active: () => synced,
   push,
+  // 同時編集で共有する部分（画面が、キャストを D1 で共有するかを決めるのに使う）
+  secs: SECS.slice(),
   me: setMe,
   peers: () => {
     if (!aw) return [];

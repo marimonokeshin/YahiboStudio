@@ -45,6 +45,7 @@ const SEC_ROLES = {
   rows: ['台本担当'],
   scenes: ['企画担当', '台本担当', '講師・ディレクター', '確認担当'],
   cards: ['台本担当'],
+  cast: ['企画担当', '台本担当'],
 };
 
 // デスクトップ版の画面の出どころ（Windows は http(s)://tauri.localhost、Mac・Linux は tauri://localhost）
@@ -340,7 +341,7 @@ async function inProject(req, db, pid, id, route) {
 
 // ---------- 共同作成（Durable Object） ----------
 
-const SECS = ['plan', 'scenes', 'rows', 'cards', 'memos'];
+const SECS = ['plan', 'scenes', 'rows', 'cards', 'memos', 'cast'];
 let ROOM_NS = null;
 const room = (id) => ROOM_NS.get(ROOM_NS.idFromName(id));
 
