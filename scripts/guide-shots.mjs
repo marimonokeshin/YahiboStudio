@@ -141,6 +141,17 @@ async function scenario(browser, shot) {
   await shot(p, 'sw-progress', () => scrollTo('担当・進捗'));
   await go('構成');
   await shot(p, 'sw-flow');
+  await go('キャスト');
+  await shot(p, 'sw-cast', async () => {
+    const who = ['山田 花子', '佐藤 一郎'], on = [[0, 1, 4], [1, 2]];
+    for (let i = 0; i < 2; i++) {
+      const a = p.locator(`[data-ca="${i}:actor"]`);
+      if (!(await a.count())) throw new Error('キャストの欄がありません');
+      await a.fill(who[i]);
+      for (const k of on[i]) { const c = p.locator('.cst-sc').nth(i).locator('input').nth(k); if (await c.count()) await c.check(); }
+    }
+    await wait(p, 700); await tidy();
+  });
   await go('絵コンテ');
   await shot(p, 'sw-board', async () => {
     const inp = p.locator('input[type=file]');
