@@ -2,7 +2,7 @@
 // - Pages の functions/api が、ログインと役割を確かめてから、WebSocket をここに渡す
 //   （渡すときに、書ける部分を x-write、名前を x-name に入れる。このヘッダーは Pages だけが付けられる）
 // - y-protocols の sync（文書）と awareness（カーソル・名前）をやり取りする
-// - 書ける部分（企画書・構成・絵コンテ・台本・メモ）の外を変える更新は、受け取らない
+// - 書ける部分（企画書・構成・キャスト・絵コンテ・台本・メモ）の外を変える更新は、受け取らない
 // - 文書は、SQLite に更新を積んで保存する。多くなったら 1 つにまとめる
 import { DurableObject } from 'cloudflare:workers';
 import * as Y from 'yjs';

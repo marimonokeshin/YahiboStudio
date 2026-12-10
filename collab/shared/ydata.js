@@ -1,11 +1,12 @@
-// 画面のデータ（S.plan・S.scenes・S.rows・S.cards・S.memos）と Yjs の文書を行き来させる。
+// 画面のデータ（S.plan・S.scenes・S.rows・S.cards・S.memos・S.cast）と Yjs の文書を行き来させる。
 // ブラウザー（client/collab.js）と Durable Object（worker/src/room.js）の両方で使う。
 // - plan は Y.Map、ほかは Y.Array の中に Y.Map（1 つずつに id）
 // - 文の欄は Y.Text（同じ欄を同時に書いても、文字単位でまとまる）。id などは、そのままの値
 // - 画像（img）は大きいので共有しない（今までと同じ）
 import * as Y from 'yjs';
 
-export const SECS = ['plan', 'scenes', 'rows', 'cards', 'memos'];
+// cast（キャスト）は、あとから足した部分。古い画面は触らない
+export const SECS = ['plan', 'scenes', 'rows', 'cards', 'memos', 'cast'];
 const LOCAL_ONLY = new Set(['img']);
 const PLAIN = new Set(['id', 'sceneId', 'ty', 'w', 'cid', 'src', 'by', 'uid', 'to', 'pid', 'tgt', 'legacyNo', 'modifiedBy', 'mergedInto', 'splitFrom', 'copiedFrom', 'name']);
 
