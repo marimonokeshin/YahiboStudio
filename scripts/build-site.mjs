@@ -45,7 +45,7 @@ export function cards(r) {
 }
 
 /* ---------- 共通の部品 ---------- */
-const ICON = '<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">\n<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">';
+const ICON = '<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">\n<link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192">\n<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">';
 /* ロゴ（site/logo/）。見出しのマークは、ライトでは黒い背景、ダークでは白い背景（色は site.css） */
 const TILE = readFileSync(join(root, 'site', 'logo', 'yahibo-tile.svg'), 'utf8').trim();
 const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable="false" ');
@@ -55,7 +55,13 @@ const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<s
 const SITE = 'https://yahibostudio.pages.dev';
 /* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/） */
 const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/'];
-function page({ title, desc, cur, body, path }) {
+/* アプリのページの検索結果の説明 */
+const APPS = [
+  ['app', 'Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。'],
+  ['scenario', '企画書・構成・キャスト・絵コンテ・台本を、チームで同時に作成できる台本アプリです。書いた台本は、Matsuko Editor に読み込んで動画編集に使えます。'],
+  ['editor', 'ブラウザで使える動画編集ソフトです。Scenario Writer の台本と紐づけて、カット・テキスト・エフェクト・音声の調整・書き出しまでを行えます。'],
+];
+function page({ title, desc, cur, body, path, ld }) {
   const link = (href, name, key) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}>${name}</a>`;
   return `<!doctype html>
 <html lang="ja">
@@ -69,6 +75,7 @@ function page({ title, desc, cur, body, path }) {
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Yahibo Studio">
 ${path ? `<link rel="canonical" href="${SITE + path}">\n<meta property="og:url" content="${SITE + path}">` : ''}
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 <meta name="theme-color" content="#141414">
 ${ICON}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
@@ -98,9 +105,11 @@ ${body}
 /* ---------- トップ ---------- */
 function top() {
   return page({
-    title: 'Yahibo Studio',
+    title: 'Yahibo Studio｜企画・台本から動画編集まで、チームで映像制作',
     path: '/',
-    desc: '企画書・構成・台本を共同で書き、そのまま動画編集へ。ブラウザーでも、パソコンのアプリでも使えます。',
+    // 検索結果にサイト名として「Yahibo Studio」を出す
+    ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Yahibo Studio', url: SITE + '/' },
+    desc: '企画書・構成・キャスト・絵コンテ・台本をチームで同時に作成し、そのまま動画編集まで進められる映像制作のアプリです。ブラウザでも、Windows・Mac・Linux のアプリでも使えます。',
     cur: 'top',
     body: `<main>
 <section class="hero"><div class="wrap">
@@ -146,9 +155,9 @@ function downloads(r) {
   <script type="application/json" id="rel">${JSON.stringify({ cards: c }).replace(/</g, '\\u003c')}</script>`;
   }
   return page({
-    title: 'ダウンロード - Yahibo Studio',
+    title: 'ダウンロード｜Yahibo Studio',
     path: '/downloads/',
-    desc: 'Matsuko Editor（Scenario Writer・Yahibo Studio Portal つき）のデスクトップ版のダウンロード。Windows・Mac・Linux。',
+    desc: 'Matsuko Editor のデスクトップ版（Windows・Mac・Linux）をダウンロードできます。台本アプリの Scenario Writer と、Yahibo Studio Portal も入っています。',
     cur: 'downloads',
     body: `<main><div class="wrap dl">
   <h1>ダウンロード</h1>
@@ -163,9 +172,9 @@ function guide() {
   const sec = (id, icon, t, items, more) => `<section class="gsec" id="${id}">${icon ? icon : ''}<div class="g"><h2>${t}</h2><ol>${items.map((x) => `<li>${x}</li>`).join('')}</ol>${more ? `<p class="gmore"><a href="${more}">詳しい使い方（画像つき）</a></p>` : ''}</div></section>`;
   const num = (n) => `<span class="lg gn" aria-hidden="true">${n}</span>`;
   return page({
-    title: '使い方 - Yahibo Studio',
+    title: '使い方｜Yahibo Studio',
     path: '/guide/',
-    desc: 'Yahibo Studio の使い方。はじめての方へ、Scenario Writer・Matsuko Editor の使い方、チームとプロジェクトの使い方。',
+    desc: 'Yahibo Studio の使い方です。はじめての方への手順と、Scenario Writer・Matsuko Editor・チームでの共同作業の使い方を説明します。',
     cur: 'guide',
     body: `<main><div class="wrap guide">
   <h1>使い方</h1>
@@ -224,9 +233,9 @@ function guidePage(g) {
   }).join('\n');
   const others = GUIDES.filter((o) => o !== g).map((o) => `<a href="/guide/${o.slug}/">${h(o.name)}</a>`).join('');
   return page({
-    title: `${g.name} の使い方 - Yahibo Studio`,
+    title: `${g.name} の使い方｜Yahibo Studio`,
     path: '/guide/' + g.slug + '/',
-    desc: `${g.name} の使い方。${g.desc}`,
+    desc: `${g.name} の使い方を、画面の画像つきで説明します。${g.desc}`,
     cur: 'guide',
     body: `<main><div class="wrap guide gpage">
   <p class="crumb"><a href="/guide/">使い方</a> ／ ${h(g.name)}</p>
@@ -252,6 +261,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     writeFileSync(join(pub, 'guide', g.slug, 'index.html'), guidePage(g));
     for (const x of g.secs) for (const n of [x.img, ...(x.phone || [])].filter(Boolean)) copyFileSync(join(root, 'site', 'guide', 'img', n + '.webp'), join(pub, 'guide', 'img', n + '.webp'));
   }
+  // アプリのページ（同期で置いたもの）：検索結果の説明と canonical を足す
+  for (const [d, desc] of APPS) {
+    const f = join(pub, d, 'index.html');
+    if (!existsSync(f)) continue;
+    let x = readFileSync(f, 'utf8');
+    if (x.includes('<meta name="description"')) continue;
+    x = x.replace(/<\/title>/, `</title>\n<meta name="description" content="${h(desc)}">\n<link rel="canonical" href="${SITE}/${d}/">`);
+    writeFileSync(f, x);
+  }
   // 検索エンジン用：robots.txt とサイトマップ
   writeFileSync(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(pub, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + PAGES().map((u) => `  <url><loc>${SITE + u}</loc></url>\n`).join('') + '</urlset>\n');
@@ -262,6 +280,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.ico'), join(pub, 'favicon.ico'));
+  copyFileSync(join(root, 'site', 'logo', 'favicon-192.png'), join(pub, 'favicon-192.png'));
   copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
   copyFileSync(join(root, 'site', 'logo', 'matsuko-editor.png'), join(pub, 'matsuko-editor.png'));
   console.log('build-site: public/index.html・public/downloads/index.html・public/guide/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
