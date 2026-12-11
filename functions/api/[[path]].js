@@ -37,6 +37,9 @@ const SCHEMA = [
   // ログインの方法（prov：ms・google）。1 つのアカウントに、いくつでも付けられる
   'CREATE TABLE IF NOT EXISTS idents (prov TEXT NOT NULL, sub TEXT NOT NULL, pid TEXT NOT NULL, email TEXT, created INTEGER NOT NULL, PRIMARY KEY (prov, sub))',
   'CREATE INDEX IF NOT EXISTS idents_pid ON idents (pid)',
+  // Scenario Writer の保存先のクラウド（MatsukoEditor の docs/account-plan.md の段階 5）。中身は置かない。
+  // prov：od（OneDrive）・gd（Google ドライブ）。fid：クラウドのファイルの ID。owner：保存する人（設定した管理者）
+  'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
 const PEER_MS = 30000; // 画面（team.js）は 12 秒ごとに知らせる
@@ -238,6 +241,7 @@ async function deleteProject(db, id) {
     db.prepare('DELETE FROM presence2 WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
     db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
+    db.prepare('DELETE FROM stores WHERE pj = ?').bind(id),
   ]);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
@@ -304,6 +308,33 @@ async function inProject(req, db, pid, id, route) {
     const img = typeof b.img === 'string' ? b.img : '';
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_THUMB) return json({ error: '形が違います' }, 400);
     await db.prepare('INSERT INTO thumbs (id, img, at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET img = excluded.img, at = excluded.at').bind(id, img, Date.now()).run();
+    return json({ ok: true });
+  }
+
+  if (route === 'store' && req.method === 'GET') {
+    // 保存先のクラウド（メンバー・ゲストが見る。ファイルの ID は、保存する人にだけ返す）
+    if (!member && !guest) return json({ error: 'メンバーではありません' }, 403);
+    const r = await db.prepare('SELECT prov, fid, name, owner, email, saved, at FROM stores WHERE pj = ?').bind(id).first();
+    if (!r) return json({ store: null });
+    const mine = r.owner === pid;
+    return json({ store: { prov: r.prov, name: r.name || '', owner: r.owner, mine, email: mine ? r.email || '' : '', fid: mine ? r.fid || '' : '', saved: r.saved || 0, at: r.at } });
+  }
+  if (route === 'store' && req.method === 'POST') {
+    // 保存先を決める・このサーバーに戻す（管理者だけ）。保存したことを知らせる（保存する人だけ）
+    const b = await req.json().catch(() => ({}));
+    const cur = await db.prepare('SELECT owner FROM stores WHERE pj = ?').bind(id).first();
+    if (b.saved) {
+      if (!cur || cur.owner !== pid) return json({ error: 'この操作の権限がありません' }, 403);
+      const fid = typeof b.fid === 'string' && b.fid.length < 300 ? b.fid : null;
+      await db.prepare('UPDATE stores SET saved = ?, fid = COALESCE(?, fid) WHERE pj = ?').bind(Date.now(), fid, id).run();
+      return json({ ok: true });
+    }
+    if (!has(me, ADMIN) || !project) return json({ error: 'この操作の権限がありません' }, 403);
+    if (!b.prov) { await db.prepare('DELETE FROM stores WHERE pj = ?').bind(id).run(); return json({ ok: true, store: null }); }
+    if (!['od', 'gd'].includes(b.prov)) return json({ error: '形が違います' }, 400);
+    const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    await db.prepare('INSERT INTO stores (pj, prov, fid, name, owner, email, saved, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pj) DO UPDATE SET prov = excluded.prov, fid = excluded.fid, name = excluded.name, owner = excluded.owner, email = excluded.email, saved = excluded.saved, at = excluded.at')
+      .bind(id, b.prov, str(b.fid, 300), str(b.name, 200), pid, str(b.email, 200), Date.now(), Date.now()).run();
     return json({ ok: true });
   }
 

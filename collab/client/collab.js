@@ -61,7 +61,8 @@ function push() {
   // D1 の写し（Portal・バックアップ・同時編集を使えないとき用）
   // （D1 の使用枠を減らすため、10 秒あけてまとめて送る。見なくなったときはすぐ送る）
   clearTimeout(d1);
-  d1 = setTimeout(flushD1, 10000);
+  // 保存先がクラウドのとき（sw-cloud.js）は、2 分あける（中身はクラウドにも保存される）
+  d1 = setTimeout(flushD1, W.YSWS && W.YSWS.cloud && W.YSWS.cloud() ? 120000 : 10000);
 }
 function flushD1() {
   clearTimeout(d1); d1 = 0;
