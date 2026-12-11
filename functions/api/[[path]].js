@@ -30,6 +30,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid)',
   'CREATE TABLE IF NOT EXISTS tickets (t TEXT PRIMARY KEY, pj TEXT NOT NULL, w TEXT NOT NULL, exp INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, img TEXT NOT NULL, at INTEGER NOT NULL)',
+  // チームの共有フォルダー（OneDrive・Google ドライブ・Dropbox など）へのリンク。中身は置かない（docs/cloud-storage-plan.md の段階 3）
+  'CREATE TABLE IF NOT EXISTS links (pj TEXT PRIMARY KEY, url TEXT NOT NULL, by TEXT, at INTEGER NOT NULL)',
 ];
 let ready = false;
 const PEER_MS = 30000; // 画面（team.js）は 12 秒ごとに知らせる
@@ -181,6 +183,8 @@ async function listProjects(db, pid) {
     const me = JSON.parse(r.data);
     const o = { id, name: pj.name, created: pj.created, roles: roles(me), members: n.n };
     if (pj.img) { o.thumb = pj.img; o.edited = pj.at; }
+    const lk = await db.prepare('SELECT url FROM links WHERE pj = ?').bind(id).first();
+    if (lk) o.folder = lk.url;
     out.push(o);
   }
   out.sort((a, b) => b.created - a.created);
@@ -211,12 +215,24 @@ async function joinProject(db, pid, b) {
   return json({ ok: true, id, name: pj ? pj.name : 'プロジェクト' });
 }
 
+// 共有フォルダーのリンク：空なら ''（やめる）、https の URL ならそのまま、ほかは null（受け付けない）
+function folderUrl(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (s.length > 600) return null;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && u.hostname.includes('.') && !u.username && !u.password ? u.href : null;
+  } catch { return null; }
+}
+
 async function deleteProject(db, id) {
   await db.batch([
     db.prepare("DELETE FROM docs WHERE path LIKE ? ESCAPE '\\'").bind('p/' + id.replace(/[\\%_]/g, '\\$&') + '/%'),
     db.prepare('DELETE FROM projects WHERE id = ?').bind(id),
     db.prepare('DELETE FROM presence2 WHERE pj = ?').bind(id),
     db.prepare('DELETE FROM thumbs WHERE id = ?').bind(id),
+    db.prepare('DELETE FROM links WHERE pj = ?').bind(id),
   ]);
   // 消したことを、開いている画面に届ける（通し番号だけ進める）
   await nextVer(db);
@@ -459,6 +475,17 @@ export async function onRequest(ctx) {
   if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));
   if (route === 'join' && req.method === 'POST') return joinProject(db, pid, await req.json().catch(() => ({})));
   // プロジェクトの名前を変える・削除する（管理者だけ）
+  // チームの共有フォルダーのリンクを決める・やめる（管理者だけ。空でやめる）
+  if (seg[0] === 'projects' && isId(seg[1]) && seg[2] === 'folder' && seg.length === 3 && req.method === 'POST') {
+    const me = await getDoc(db, 'p/' + seg[1] + '/members/' + pid);
+    if (!has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
+    const b = await req.json().catch(() => ({}));
+    const url = folderUrl(b.url);
+    if (url === null) return json({ error: 'https:// で始まるリンクを入力してください' }, 400);
+    if (!url) await db.prepare('DELETE FROM links WHERE pj = ?').bind(seg[1]).run();
+    else await db.prepare('INSERT INTO links (pj, url, by, at) VALUES (?, ?, ?, ?) ON CONFLICT(pj) DO UPDATE SET url = excluded.url, by = excluded.by, at = excluded.at').bind(seg[1], url, pid, Date.now()).run();
+    return json({ ok: true, folder: url || null });
+  }
   if (seg[0] === 'projects' && isId(seg[1]) && (seg[2] === 'rename' || seg[2] === 'delete') && req.method === 'POST') {
     const me = await getDoc(db, 'p/' + seg[1] + '/members/' + pid);
     if (!has(me, ADMIN)) return json({ error: 'この操作の権限がありません' }, 403);
