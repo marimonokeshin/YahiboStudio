@@ -32,7 +32,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, img TEXT NOT NULL, at INTEGER NOT NULL)',
 ];
 let ready = false;
-const PEER_MS = 9000;
+const PEER_MS = 30000; // 画面（team.js）は 12 秒ごとに知らせる
 const MAX_DOC = 1800000; // D1 の 1 行の上限（約 2MB）より少し小さく
 const MAIN = 'main';
 const MAX_THUMB = 80000; // サムネイル（JPEG の data URL）の上限

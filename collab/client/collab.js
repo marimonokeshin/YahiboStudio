@@ -59,9 +59,16 @@ function push() {
     for (const k of SECS) if (can(k)) putSec(doc, k, JSON.parse(JSON.stringify(secVal(k))));
   }, LOCAL);
   // D1 の写し（Portal・バックアップ・同時編集を使えないとき用）
+  // （D1 の使用枠を減らすため、10 秒あけてまとめて送る。見なくなったときはすぐ送る）
   clearTimeout(d1);
-  d1 = setTimeout(() => { if (typeof g('syncD1') === 'function') g('syncD1')(); }, 4000);
+  d1 = setTimeout(flushD1, 10000);
 }
+function flushD1() {
+  clearTimeout(d1); d1 = 0;
+  if (typeof g('syncD1') === 'function') g('syncD1')();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && d1) flushD1(); });
+addEventListener('pagehide', () => { if (d1) flushD1(); });
 
 // ---------- 欄と Yjs の文の対応 ----------
 

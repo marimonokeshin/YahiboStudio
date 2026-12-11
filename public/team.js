@@ -30,7 +30,7 @@
     if (/^(sync|write|presence|ticket|share|thumb)/.test(path)) path = 'p/' + PJ + '/' + path;
     var o = { method: body ? 'POST' : 'GET', headers: { 'x-pid': ID.pid, 'x-tok': ID.tok }, cache: 'no-store' };
     if (VIEW) o.headers['x-view'] = VIEW;
-    if (body) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(body); }
+    if (body) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(body); if (o.body.length < 60000) o.keepalive = true; }
     return fetch('/api/' + path, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; });
     });
@@ -48,11 +48,22 @@
       window.__yswGuest = !!j.guest;
       apply(j.docs); VER = j.ver;
       PEERS = j.peers || [];
-      if (j.docs.length) fire();
+      if (j.docs.length) { idle = 0; fire(); }
       PEER_CB.forEach(function (f) { f({ peers: PEERS }); });
     });
   }
-  function loop() { clearTimeout(timer); timer = setTimeout(function () { sync().catch(function () {}).then(loop); }, document.hidden ? 6000 : 1500); }
+  /* 取りに来る間隔（D1 とサーバーの使用枠を減らす。docs/cloud-storage-plan.md の段階 0）：
+     - 同時編集（collab.js）がつながっているとき：中身は同時編集で届くので、メンバー・履歴などだけ 10 秒ごと
+     - つながっていないとき：1.5 秒ごと。変わらない時間が続くと、だんだん 6 秒まで延ばす（自分が操作したら戻す）
+     - 見ていないとき（ほかのタブ・最小化）：30 秒ごと */
+  var idle = 0;
+  function every() {
+    if (document.hidden) return 30000;
+    if (window.YSWC && YSWC.active && YSWC.active()) return 10000;
+    return Math.min(6000, 1500 + Math.floor(idle / 20) * 1500);
+  }
+  function loop() { clearTimeout(timer); timer = setTimeout(function () { idle++; sync().catch(function () {}).then(loop); }, every()); }
+  ['keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { if (idle > 20 && first) { idle = 0; loop(); } idle = 0; }, true); });
   function ready() { if (!first) { first = sync().then(loop); } return first; }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && first) { sync().catch(function () {}); } });
 
@@ -61,7 +72,7 @@
     if (window.__yswInvite) { b.invite = window.__yswInvite; }
     return api('write', b).then(function (j) {
       if (j.data == null) delete CACHE[j.path]; else CACHE[j.path] = j.data;
-      fire(); return j;
+      idle = 0; fire(); return j;
     });
   }
   function doc(p) {
@@ -99,8 +110,9 @@
     };
   }
   var mine = null;
-  function beat() { if (mine != null && MEMBER) api('presence', { p: mine }).catch(function () {}); }
-  setInterval(beat, 4000);
+  /* 自分がいることを知らせる（12 秒ごと。見ていないときと、同時編集でつながっているとき（同時編集で知らせる）は送らない） */
+  function beat() { if (mine != null && MEMBER && !document.hidden && !(window.YSWC && YSWC.active && YSWC.active())) api('presence', { p: mine }).catch(function () {}); }
+  setInterval(beat, 12000);
   var room = {
     presence: function (p) { mine = p; beat(); return Promise.resolve(); },
     onPeers: function (f) { PEER_CB.push(f); setTimeout(function () { f({ peers: PEERS }); }, 0); return function () { PEER_CB = PEER_CB.filter(function (x) { return x !== f; }); }; }
