@@ -1,7 +1,11 @@
 /* Scenario Writer：保存先のクラウド（MatsukoEditor の docs/account-plan.md の段階 5-2・5-3・5-5）
    - 管理者が「保存先」に OneDrive・Google ドライブを選ぶと、プロジェクトの中身（snap() の JSON）を、
      その管理者のクラウドの「Yahibo Studio」フォルダーに「<名前>.json」で保存する。決めたことはサーバーの stores の表（中身は置かない）
-   - 保存するのは、保存先を決めた人（owner）の画面だけ。開いているあいだ、変わっていれば 2 分ごとと、画面を閉じる・切りかえるときに保存する
+   - 保存する人：
+     - OneDrive：保存先を決めた人（owner）の画面だけ
+     - Google ドライブ：owner と、編集できるメンバー（閲覧者だけの人を除く）。管理者が Google ドライブでファイルをメンバーと共有し、
+       メンバーは Google Picker でそのファイルを選ぶ（drive.file の権限で、選んだファイルだけを読み書きできるようになる）
+   - 開いているあいだ、変わっていれば 2 分ごとと、画面を閉じる・切りかえるときに保存する。直前（2 分以内）にほかの人が保存していれば、その回は保存しない
    - 中身の受け渡しは今までどおり同時編集とサーバーで行う。サーバーの中身（D1・同時編集）は消さない（D1 の写しを送る間隔だけ延ばす：collab.js）
    - 「このサーバー」に戻すと、クラウドへの保存をやめる。クラウドのファイルは消さない
    - ログインの鍵は Matsuko Editor のブラウザ版と同じ（localStorage の matsuko.od・matsuko.gd）。サーバーには置かない
@@ -16,7 +20,14 @@
   function J(n) { return /[A-Za-z]$/.test(n) ? n + ' ' : n; }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(m) { if (typeof W.toast === 'function') W.toast(m); }
-  function rerender() { if (typeof W.render === 'function' && typeof W.CB !== 'undefined' && W.CB && W.CB.on) try { W.render(); } catch (x) { } }
+  /* カードだけを書き換える（ページ全体を描き直さない。入力中の欄に触らないため） */
+  function rerender() {
+    var el = document.querySelector('[data-sws-card]'); if (!el) return;
+    var h = card(typeof W.hasR === 'function' && W.hasR('管理者'));
+    if (el.outerHTML === h) return;
+    if (!h) { el.remove(); return; }
+    var t = document.createElement('div'); t.innerHTML = h; el.replaceWith(t.firstChild);
+  }
   function rnd(n) { var c = 'abcdefghijkmnpqrstuvwxyz23456789', a = new Uint8Array(n), s = ''; crypto.getRandomValues(a); for (var i = 0; i < n; i++) s += c[a[i] % c.length]; return s; }
   function b64u(buf) { var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { return null; } }
@@ -24,7 +35,7 @@
   function redir() { return location.origin + '/scenario/'; }
   function cfg() {
     if (CFG) return Promise.resolve(CFG);
-    return fetch('/api/ping', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { CFG = { od: j.clientId || '', gd: j.googleId || '' }; return CFG; });
+    return fetch('/api/ping', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { CFG = { od: j.clientId || '', gd: j.googleId || '', key: j.gkey || '' }; return CFG; });
   }
 
   /* ---------- ログイン（ポップアップ。Matsuko Editor の onedrive.ts・gdrive.ts と同じ形） ---------- */
@@ -89,7 +100,7 @@
   function ensure(prov) { return ready(prov) ? Promise.resolve() : login(prov); }
 
   /* ---------- クラウドに書く ---------- */
-  function jsonOrThrow(r) { if (r.ok) return r.json(); return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401) throw new Error('LOGIN'); throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); }); }
+  function jsonOrThrow(r) { if (r.ok) return r.json(); return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401) throw new Error('LOGIN'); throw new Error((r.status === 403 || r.status === 404 ? 'HTTP ' + r.status + '：' : '') + ((j.error && j.error.message) || 'HTTP ' + r.status)); }); }
   function q(v) { return "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"; }
   /** 中身を保存する。fid があれば、そのファイルを書き換える。返すのは { fid } */
   function put(prov, fid, name, text) {
@@ -115,18 +126,70 @@
   function content() { return typeof W.snap === 'function' ? JSON.stringify(W.snap()) : ''; }
   function fileName() { var t = (W.S && W.S.plan && W.S.plan.title) || YSW.pj || 'project'; return String(t).replace(/[\\/:*?"<>|]/g, '_').trim().slice(0, 80) + '.json'; }
 
+  /* ---------- Google Picker（共有されたファイルを、このアプリで使えるようにする） ---------- */
+  function okKey() { return 'ysw.gdok.' + (ST && ST.fid); }
+  function granted() { try { return !!(ST && ST.fid && localStorage.getItem(okKey()) === '1'); } catch (x) { return false; } }
+  function grant(on) { try { if (on) localStorage.setItem(okKey(), '1'); else localStorage.removeItem(okKey()); } catch (x) { } }
+  function writer() { return typeof W.myRoles === 'function' && W.myRoles().some(function (r) { return r !== '閲覧者'; }); }
+  /** この画面が保存するか */
+  function saver() { return !!ST && (ST.mine || (ST.prov === 'gd' && writer() && granted())); }
+  var gapiP = null;
+  function loadPicker() {
+    if (gapiP) return gapiP;
+    gapiP = new Promise(function (ok, ng) {
+      var sc = document.createElement('script'); sc.src = 'https://apis.google.com/js/api.js'; sc.async = true;
+      sc.onload = function () { W.gapi.load('picker', { callback: ok, onerror: function () { ng(new Error('Google Picker を読み込めませんでした')); } }); };
+      sc.onerror = function () { gapiP = null; ng(new Error('Google Picker を読み込めませんでした')); };
+      document.head.appendChild(sc);
+    });
+    return gapiP;
+  }
+  function pick() {
+    var fid = ST.fid;
+    return token('gd').then(function (at) {
+      return loadPicker().then(function () {
+        var P = W.google.picker;
+        return new Promise(function (ok, ng) {
+          var v = new P.DocsView(P.ViewId.DOCS).setIncludeFolders(false).setMode(P.DocsViewMode.LIST);
+          if (typeof v.setFileIds === 'function') v.setFileIds(fid); else v.setQuery(ST.name || '');
+          var b = new P.PickerBuilder().setOAuthToken(at).setAppId(String(CFG.gd).split('-')[0]).addView(v).setTitle('「' + (ST.name || '') + '」を選択').setLocale('ja')
+            .setCallback(function (d) {
+              if (d[P.Response.ACTION] === P.Action.PICKED) { var ids = (d[P.Response.DOCUMENTS] || []).map(function (x) { return x[P.Document.ID]; }); if (ids.indexOf(fid) >= 0) ok(); else ng(new Error('別のファイルが選ばれました')); }
+              else if (d[P.Response.ACTION] === P.Action.CANCEL) ng(new Error('cancel'));
+            });
+          if (CFG.key) b.setDeveloperKey(CFG.key);
+          b.build().setVisible(true);
+        });
+      });
+    }).then(function () {
+      /* 読めるか確かめる */
+      return token('gd').then(function (at) { return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fid) + '?fields=id,capabilities/canEdit', { headers: { Authorization: 'Bearer ' + at } }); }).then(jsonOrThrow).then(function (j) {
+        if (j.capabilities && j.capabilities.canEdit === false) throw new Error('このファイルを編集する権限がありません（Google ドライブの共有で「編集者」にしてもらってください）');
+        grant(true); err = ''; toast('Google ドライブのファイルを使えるようにしました'); rerender();
+      });
+    });
+  }
+  function usePick() {
+    var go = ready('gd') ? Promise.resolve() : login('gd');
+    go.then(pick).catch(function (x) { var m = String(x && x.message || x); if (m !== 'cancel' && m !== 'popup') toast(m === 'LOGIN' ? 'もう一度 Google ドライブにログインしてください' : m); rerender(); });
+  }
+
   /* ---------- 保存先（サーバーの stores） ---------- */
-  function refresh() { return YSW.api('store').then(function (j) { ST = j.store || null; rerender(); }).catch(function () { }); }
+  function refresh() { return YSW.api('store').then(function (j) { ST = j.store || null; rerender(); return ST; }).catch(function () { }); }
   function saveNow(force) {
-    if (!ST || !ST.mine || busy) return Promise.resolve();
+    if (!saver() || busy) return Promise.resolve();
     var txt = content(); if (!txt || (!force && txt === last)) return Promise.resolve();
+    /* ほかの人が直前に保存していれば、その回は保存しない（中身は同時編集で同じになっている） */
+    if (!force && ST.sby && ST.sby !== YSW.me().pid && Date.now() - (ST.saved || 0) < EVERY) { lastAt = Date.now(); return Promise.resolve(); }
     if (!ready(ST.prov)) { err = 'LOGIN'; if (!warned) { warned = true; toast('保存先の ' + J(NAME[ST.prov]) + 'に、もう一度ログインしてください（メンバーのページ）'); rerender(); } return Promise.resolve(); }
     busy = true;
     return put(ST.prov, ST.fid, ST.name || fileName(), txt).then(function (r) {
       busy = false; last = txt; lastAt = Date.now(); err = ''; warned = false;
-      var nf = r.fid !== ST.fid; ST.fid = r.fid; ST.saved = Date.now();
+      var nf = r.fid !== ST.fid; ST.fid = r.fid; ST.saved = Date.now(); ST.sby = YSW.me().pid;
       return YSW.api('store', { saved: true, fid: nf ? r.fid : undefined }).catch(function () { });
-    }).catch(function (x) { busy = false; err = String(x && x.message || x); if (err === 'LOGIN') store(ST.prov === 'gd' ? 'matsuko.gd' : 'matsuko.od', Object.assign(load(ST.prov === 'gd' ? 'matsuko.gd' : 'matsuko.od') || {}, { exp: 0 })); rerender(); });
+    }).catch(function (x) { busy = false; err = String(x && x.message || x);
+      /* 共有が解除された・ファイルがなくなった：もう一度選んでもらう */
+      if (!ST.mine && /HTTP 40[34]|not found|permission/i.test(err)) grant(false); if (err === 'LOGIN') store(ST.prov === 'gd' ? 'matsuko.gd' : 'matsuko.od', Object.assign(load(ST.prov === 'gd' ? 'matsuko.gd' : 'matsuko.od') || {}, { exp: 0 })); rerender(); });
   }
   function choose(prov) {
     if (!prov) {
@@ -146,21 +209,26 @@
 
   /** メンバーのページのカード */
   function card(adm) {
-    if (ST === undefined || !W.CB || !W.CB.on || W.CB.guest) return '';
-    var who = ST && W.CB.mem && W.CB.mem[ST.owner] ? W.CB.mem[ST.owner].name : '';
+    if (!W.CB || !W.CB.on || W.CB.guest) return '';
+    if (ST === undefined) return '<div data-sws-card hidden></div>';
+    var nm = function (pid) { return W.CB.mem && W.CB.mem[pid] ? W.CB.mem[pid].name : ''; };
+    var who = ST ? nm(ST.owner) : '';
     var cur = ST ? ST.prov : '';
-    var h = '<div class="card"><b>保存先</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">';
+    var h = '<div class="card" data-sws-card><b>保存先</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">';
     if (adm) h += '<select data-sws-prov aria-label="保存先" style="width:auto">' + [['', 'このサーバー'], ['od', 'OneDrive'], ['gd', 'Google ドライブ']].filter(function (o) { return !o[0] || (CFG && CFG[o[0]]); }).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
     else h += '<span>' + (ST ? e(NAME[ST.prov]) : 'このサーバー') + '</span>';
     if (busy) h += '<span style="color:var(--mu)">保存しています…</span>';
     h += '</div>';
     if (ST) {
       h += '<div style="color:var(--mu);margin-top:6px">' + e(NAME[ST.prov]) + ' › ' + DIR + ' › ' + e(ST.name) + '</div>';
-      h += '<div style="color:var(--mu)">保存する人：' + e(ST.mine ? '自分' + (ST.email ? '（' + ST.email + '）' : '') : who || '管理者') + (ST.saved ? '・最後の保存：' + e(new Date(ST.saved).toLocaleString()) : '') + '</div>';
-      if (ST.mine) {
-        h += '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' + (ready(ST.prov) ? '<button class="b" data-sws-save>今すぐ保存</button>' : '<button class="b" data-sws-login>' + e(J(NAME[ST.prov])) + 'にログイン</button>') + '</div>';
-        if (err && err !== 'LOGIN') h += '<div style="color:var(--er,#e5484d);margin-top:6px">保存できませんでした：' + e(err) + '</div>';
-      }
+      var by = ST.sby && ST.sby !== ST.owner ? (ST.sby === YSW.me().pid ? '自分' : nm(ST.sby)) : '';
+      h += '<div style="color:var(--mu)">ファイルの持ち主：' + e(ST.mine ? '自分' + (ST.email ? '（' + ST.email + '）' : '') : who || '管理者') + (ST.saved ? '・最後の保存：' + e(new Date(ST.saved).toLocaleString()) + (by ? '（' + e(by) + '）' : '') : '') + '</div>';
+      var bt = [];
+      if (ST.mine && ST.prov === 'gd' && ST.fid) bt.push('<a class="b" href="https://drive.google.com/file/d/' + encodeURIComponent(ST.fid) + '/view" target="_blank" rel="noopener">Google ドライブで共有</a>');
+      if (saver()) bt.push(ready(ST.prov) ? '<button class="b" data-sws-save>今すぐ保存</button>' : '<button class="b" data-sws-login>' + e(J(NAME[ST.prov])) + 'にログイン</button>');
+      else if (ST.prov === 'gd' && writer() && ST.fid) bt.push('<button class="b" data-sws-pick>共有されたファイルを選択</button>');
+      if (bt.length) h += '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">' + bt.join('') + '</div>';
+      if (saver() && err && err !== 'LOGIN') h += '<div style="color:var(--er,#e5484d);margin-top:6px">保存できませんでした：' + e(err) + '</div>';
     }
     return h + '</div>';
   }
@@ -171,7 +239,9 @@
     choose(s.value);
   });
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-sws-save],[data-sws-login]'); if (!b || !ST || !ST.mine) return;
+    var b = ev.target.closest && ev.target.closest('[data-sws-save],[data-sws-login],[data-sws-pick]'); if (!b || !ST) return;
+    if (b.hasAttribute('data-sws-pick')) { usePick(); return; }
+    if (!saver()) return;
     if (b.hasAttribute('data-sws-login')) { login(ST.prov).then(function () { err = ''; warned = false; rerender(); return saveNow(true); }).catch(function (x) { var m = String(x && x.message || x); if (m !== 'cancel' && m !== 'popup') toast('ログインできませんでした：' + m); }); return; }
     saveNow(true).then(function () { if (!err) toast('保存しました'); rerender(); });
   });
@@ -183,7 +253,10 @@
   setInterval(function () {
     if (!W.CB || !W.CB.on || W.CB.guest) return;
     if (!started) { started = true; cfg().catch(function () { }); refresh(); setInterval(refresh, 5 * 60 * 1000); return; }
-    if (ST && ST.mine && Date.now() - lastAt >= EVERY) saveNow(false);
+    if (saver() && Date.now() - lastAt >= EVERY) {
+      /* 保存する前に、ほかの人が直前に保存していないかを読む */
+      if (ST.mine && ST.prov === 'od') saveNow(false); else refresh().then(function () { saveNow(false); });
+    }
   }, 5000);
 
   W.YSWS = {

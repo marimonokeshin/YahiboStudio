@@ -95,6 +95,8 @@ async function setup(db) {
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
   const sv = await db.prepare("SELECT v FROM counter WHERE k = 'schema'").first();
   if (sv.v < 2) await migrate2(db);
+  // 列を足す（あれば何もしない）。stores.sby：最後に保存した人
+  try { await db.prepare('ALTER TABLE stores ADD COLUMN sby TEXT').run(); } catch { /* もうある */ }
   ready = true;
 }
 
@@ -314,19 +316,23 @@ async function inProject(req, db, pid, id, route) {
   if (route === 'store' && req.method === 'GET') {
     // 保存先のクラウド（メンバー・ゲストが見る。ファイルの ID は、保存する人にだけ返す）
     if (!member && !guest) return json({ error: 'メンバーではありません' }, 403);
-    const r = await db.prepare('SELECT prov, fid, name, owner, email, saved, at FROM stores WHERE pj = ?').bind(id).first();
+    const r = await db.prepare('SELECT * FROM stores WHERE pj = ?').bind(id).first();
     if (!r) return json({ store: null });
     const mine = r.owner === pid;
-    return json({ store: { prov: r.prov, name: r.name || '', owner: r.owner, mine, email: mine ? r.email || '' : '', fid: mine ? r.fid || '' : '', saved: r.saved || 0, at: r.at } });
+    // ファイルの ID は、メンバーには返す（Google ドライブで、共有されたファイルを選ぶのに使う。読み書きできるかは Google ドライブが決める）
+    return json({ store: { prov: r.prov, name: r.name || '', owner: r.owner, mine, email: mine ? r.email || '' : '', fid: member ? r.fid || '' : '', saved: r.saved || 0, sby: r.sby || r.owner, at: r.at } });
   }
   if (route === 'store' && req.method === 'POST') {
     // 保存先を決める・このサーバーに戻す（管理者だけ）。保存したことを知らせる（保存する人だけ）
     const b = await req.json().catch(() => ({}));
-    const cur = await db.prepare('SELECT owner FROM stores WHERE pj = ?').bind(id).first();
+    const cur = await db.prepare('SELECT owner, prov FROM stores WHERE pj = ?').bind(id).first();
     if (b.saved) {
-      if (!cur || cur.owner !== pid) return json({ error: 'この操作の権限がありません' }, 403);
-      const fid = typeof b.fid === 'string' && b.fid.length < 300 ? b.fid : null;
-      await db.prepare('UPDATE stores SET saved = ?, fid = COALESCE(?, fid) WHERE pj = ?').bind(Date.now(), fid, id).run();
+      // 保存したことを知らせる：保存先を決めた人と、Google ドライブなら編集できるメンバー（閲覧者だけの人は除く）
+      if (!cur) return json({ error: 'この操作の権限がありません' }, 403);
+      const mine = cur.owner === pid;
+      if (!mine && !(cur.prov === 'gd' && member && (open || roles(me).some((x) => x !== VIEWER)))) return json({ error: 'この操作の権限がありません' }, 403);
+      const fid = mine && typeof b.fid === 'string' && b.fid.length < 300 ? b.fid : null;
+      await db.prepare('UPDATE stores SET saved = ?, sby = ?, fid = COALESCE(?, fid) WHERE pj = ?').bind(Date.now(), pid, fid, id).run();
       return json({ ok: true });
     }
     if (!has(me, ADMIN) || !project) return json({ error: 'この操作の権限がありません' }, 403);
@@ -596,7 +602,8 @@ export async function onRequest(ctx) {
   ROOM_NS = env.ROOM || null;
   const clientId = env.MS_CLIENT_ID || CLIENT_ID;
   const googleId = env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID || '';
-  if (route === 'ping') return json({ ok: !!db, v: 4, clientId, googleId, ws: !!env.ROOM });
+  // gkey：Google Picker の API キー（ブラウザで使う公開の値。Cloudflare Pages の環境変数 GOOGLE_API_KEY。なくても動かす）
+  if (route === 'ping') return json({ ok: !!db, v: 4, clientId, googleId, gkey: env.GOOGLE_API_KEY || '', ws: !!env.ROOM });
   if (!db) return json({ error: 'D1 のデータベース（DB）がつながっていません' }, 503);
   await setup(db);
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
