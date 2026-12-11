@@ -134,18 +134,31 @@
   };
   window.claude = { use: function (n) { return Promise.resolve(C[n] ? C[n]() : null); } };
 
-  /* ---------- Microsoft アカウントでのログイン ---------- */
+  /* ---------- Yahibo アカウント：Microsoft・Google でのログイン ---------- */
   var AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0/';
+  var GAUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
   function b64u(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function here() { return location.origin + location.pathname; }
-  /* Entra に登録するリダイレクト URI は 1 つ（このサイトの /scenario/） */
+  /* Entra・Google に登録するリダイレクト URI は 1 つ（このサイトの /scenario/） */
   var REDIR = location.origin + '/scenario/';
-  /* ret：ログインのあとに戻る場所（このサイトの中のパス。Yahibo Portal の /app/ など） */
+  function okRet(ret) { return typeof ret === 'string' && /^\/[^\/\\]/.test(ret) ? ret : ''; }
+  /* ログインの画面（Portal）を開く。ret：ログインのあとに戻る場所（このサイトの中のパス） */
   function login(ret) {
+    ret = okRet(ret) || (location.pathname + location.search);
+    location.assign(location.origin + '/app/?login=1&ret=' + encodeURIComponent(ret));
+    return Promise.resolve();
+  }
+  /* それぞれのサービスのログインに移る。link：ログインしたまま、今のアカウントにログインの方法を足す */
+  function start(prov, ret, link) {
     var ver = rnd(64), st = rnd(24), nonce = rnd(24);
-    if (typeof ret !== 'string' || !/^\/[^\/\\]/.test(ret)) ret = '';
-    try { sessionStorage.setItem('ysw.auth', JSON.stringify({ ver: ver, st: st, nonce: nonce, back: location.search, ret: ret })); } catch (e) {}
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function (h) {
+    ret = okRet(ret);
+    try { sessionStorage.setItem('ysw.auth', JSON.stringify({ prov: prov, ver: ver, st: st, nonce: nonce, back: location.search, ret: ret, link: !!link })); } catch (e) {}
+    if (prov === 'google') {
+      var g = new URLSearchParams({ client_id: CFG.googleId, response_type: 'id_token', redirect_uri: REDIR, response_mode: 'fragment', scope: 'openid email profile', state: st, nonce: nonce, prompt: 'select_account' });
+      location.assign(GAUTH + '?' + g.toString());
+      return;
+    }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function (h) {
       var p = new URLSearchParams({ client_id: CFG.clientId, response_type: 'code', redirect_uri: REDIR, response_mode: 'query', scope: 'openid profile email', state: st, nonce: nonce, code_challenge: b64u(h), code_challenge_method: 'S256', prompt: 'select_account' });
       location.assign(AUTH + 'authorize?' + p.toString());
     });
@@ -157,37 +170,57 @@
       location.reload();
     });
   }
-  /* ログインから戻ってきたとき：コードを ID トークンに換えて、サーバーで確かめる */
-  function finish() {
-    var qs = new URLSearchParams(location.search), code = qs.get('code'), err = qs.get('error');
-    if (!code && !err) return false;
-    var a = null;
-    try { a = JSON.parse(sessionStorage.getItem('ysw.auth') || 'null'); sessionStorage.removeItem('ysw.auth'); } catch (e) {}
-    if (!a || qs.get('state') !== a.st) return false;
-    var back = a.ret ? location.origin + a.ret : here() + (a.back || '');
-    if (err) { location.replace(back); return true; }
-    var body = new URLSearchParams({ client_id: CFG.clientId, grant_type: 'authorization_code', code: code, redirect_uri: REDIR, code_verifier: a.ver, scope: 'openid profile email' });
-    fetch(AUTH + 'token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: body.toString() })
-      .then(function (r) { return r.json(); })
-      .then(function (t) { if (!t.id_token) throw new Error(t.error_description || 'token'); return api('login', { id_token: t.id_token, nonce: a.nonce }); })
+  /* ID トークンをサーバーで確かめる。アカウントがなければ、Portal の作成の画面に移る */
+  function done(a, idt, back) {
+    api('login', { prov: a.prov || 'ms', id_token: idt, nonce: a.nonce, link: !!a.link })
       .then(function (j) {
-        ID = { pid: j.pid, tok: j.tok, name: j.name || '', email: j.email || '', ms: true };
+        if (j.signup) {
+          try { sessionStorage.setItem('ysw.signup', JSON.stringify({ prov: j.prov, id_token: idt, nonce: a.nonce, name: j.name || '', email: j.email || '', ret: a.ret || '' })); } catch (e) {}
+          back = location.origin + '/app/?signup=1';
+          return;
+        }
+        if (j.linked) { try { sessionStorage.setItem('ysw.linked', a.prov || 'ms'); } catch (e) {} return; }
+        ID = { pid: j.pid, tok: j.tok, name: j.name || '', email: j.email || '', ms: true, prov: j.prov || 'ms' };
         try { localStorage.setItem('ysw.team', JSON.stringify(ID)); } catch (e) {}
       })
       .catch(function (e) { try { sessionStorage.setItem('ysw.authErr', String(e && e.message || e)); } catch (x) {} })
       .then(function () { location.replace(back); });
+  }
+  /* ログインから戻ってきたとき：Microsoft はコードを ID トークンに換える。Google は # に ID トークンが付いてくる */
+  function finish() {
+    var qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var g = hs.get('id_token') || (hs.get('error') && hs.get('state'));
+    var code = qs.get('code'), err = qs.get('error');
+    if (!code && !err && !g) return false;
+    var a = null;
+    try { a = JSON.parse(sessionStorage.getItem('ysw.auth') || 'null'); sessionStorage.removeItem('ysw.auth'); } catch (e) {}
+    if (!a || (g ? hs.get('state') : qs.get('state')) !== a.st) return false;
+    var back = a.ret ? location.origin + a.ret : here() + (a.back || '');
+    if (g) {
+      history.replaceState(null, '', location.pathname + location.search);
+      if (!hs.get('id_token')) { location.replace(back); return true; }
+      done(a, hs.get('id_token'), back);
+      return true;
+    }
+    if (err) { location.replace(back); return true; }
+    var body = new URLSearchParams({ client_id: CFG.clientId, grant_type: 'authorization_code', code: code, redirect_uri: REDIR, code_verifier: a.ver, scope: 'openid profile email' });
+    fetch(AUTH + 'token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+      .then(function (r) { return r.json(); })
+      .then(function (t) { if (!t.id_token) throw new Error(t.error_description || 'token'); done(a, t.id_token, back); })
+      .catch(function (e) { try { sessionStorage.setItem('ysw.authErr', String(e && e.message || e)); } catch (x) {} location.replace(back); });
     return true;
   }
-  /* Portal の Web 版の「ログイン」：?login=1&ret=/app/ */
+  /* Portal のログインの画面から：?login=1&prov=ms|google&ret=/app/（&link=1 でログインの方法を足す） */
+  var canMs = !!CFG.clientId, canG = !!CFG.googleId;
   try {
-    var lq = new URLSearchParams(location.search);
-    if (CFG.clientId && lq.get('login') === '1' && !lq.get('code')) {
+    var lq = new URLSearchParams(location.search), lp = lq.get('prov') || 'ms';
+    if (lq.get('login') === '1' && !lq.get('code') && ((lp === 'google' && canG) || (lp !== 'google' && canMs))) {
       window.claude = { use: function () { return new Promise(function () {}); } };
-      login(lq.get('ret') || '');
+      start(lp === 'google' ? 'google' : 'ms', lq.get('ret') || '', lq.get('link') === '1');
       return;
     }
   } catch (e) {}
-  if (CFG.clientId && finish()) {
+  if ((canMs || canG) && finish()) {
     /* 戻り先に移るまで、画面を始めない */
     window.claude = { use: function () { return new Promise(function () {}); } };
     return;
@@ -199,7 +232,7 @@
     api: api, pj: PJ, view: VIEW, ws: !!CFG.ws,
     portal: location.origin + '/app/',
     me: function () { return { pid: ID.pid, name: ID.name || '', email: ID.email || '', ms: !!ID.ms }; },
-    canLogin: !!CFG.clientId, login: login, logout: logout, authErr: authErr,
+    canLogin: canMs || canG, login: login, logout: logout, authErr: authErr,
     guest: function () { return !!window.__yswGuest; }
   };
 })();

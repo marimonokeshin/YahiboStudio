@@ -14,7 +14,7 @@
 // - ゲスト：管理者が閲覧のリンク（meta/project の view）を作ると、そのキー（x-view）を持つ人は閲覧だけできる
 // - 共同作成：/api/p/{id}/ticket で 1 分だけのチケットを出し、/api/p/{id}/ws で Durable Object（ROOM）に渡す
 //   Durable Object がまだ空なら、D1 の sections から最初の中身を入れる
-import { CLIENT_ID } from '../_config.js';
+import { CLIENT_ID, GOOGLE_CLIENT_ID } from '../_config.js';
 
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, col TEXT NOT NULL, data TEXT, ver INTEGER NOT NULL)',
@@ -32,6 +32,11 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, img TEXT NOT NULL, at INTEGER NOT NULL)',
   // チームの共有フォルダー（OneDrive・Google ドライブ・Dropbox など）へのリンク。中身は置かない（docs/cloud-storage-plan.md の段階 3）
   'CREATE TABLE IF NOT EXISTS links (pj TEXT PRIMARY KEY, url TEXT NOT NULL, by TEXT, at INTEGER NOT NULL)',
+  // Yahibo アカウント（MatsukoEditor の docs/account-plan.md）。pid は今の人の ID と同じ（今のユーザーは ms_…、新しいアカウントは ya_…）
+  'CREATE TABLE IF NOT EXISTS accounts (pid TEXT PRIMARY KEY, name TEXT, email TEXT, created INTEGER NOT NULL, cloud TEXT)',
+  // ログインの方法（prov：ms・google）。1 つのアカウントに、いくつでも付けられる
+  'CREATE TABLE IF NOT EXISTS idents (prov TEXT NOT NULL, sub TEXT NOT NULL, pid TEXT NOT NULL, email TEXT, created INTEGER NOT NULL, PRIMARY KEY (prov, sub))',
+  'CREATE INDEX IF NOT EXISTS idents_pid ON idents (pid)',
 ];
 let ready = false;
 const PEER_MS = 30000; // 画面（team.js）は 12 秒ごとに知らせる
@@ -131,7 +136,7 @@ async function who(req, db) {
   const tok = req.headers.get('x-tok') || '';
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(pid) || tok.length < 16) return null;
   const h = await sha(tok);
-  if (pid.startsWith('ms_')) {
+  if (acctPid(pid)) {
     const s = await db.prepare('SELECT 1 FROM sessions WHERE h = ? AND pid = ?').bind(h, pid).first();
     return s ? pid : null;
   }
@@ -388,56 +393,120 @@ async function toRoom(req, db, id) {
   return room(id).fetch(new Request('https://room/ws', { headers: hd }));
 }
 
-// ---------- Microsoft アカウントでのログイン ----------
+// ---------- Microsoft・Google でのログインと Yahibo アカウント ----------
 
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 const b64uJson = (s) => JSON.parse(new TextDecoder().decode(b64u(s)));
-let JWKS = null, JWKS_AT = 0;
+// ログインした人の ID（sessions で確かめる。端末の合い言葉では名乗れない）
+function acctPid(pid) { return pid.startsWith('ms_') || pid.startsWith('ya_'); }
 
-async function msKey(kid) {
+// ID トークンの鍵（Microsoft・Google）
+const KEYS = { ms: 'https://login.microsoftonline.com/common/discovery/v2.0/keys', google: 'https://www.googleapis.com/oauth2/v3/certs' };
+const JWKS = {}, JWKS_AT = {};
+async function jwk(prov, kid) {
   for (let i = 0; i < 2; i++) {
-    if (!JWKS || Date.now() - JWKS_AT > 3600000 || i === 1) {
-      const r = await fetch('https://login.microsoftonline.com/common/discovery/v2.0/keys');
-      JWKS = (await r.json()).keys || [];
-      JWKS_AT = Date.now();
+    if (!JWKS[prov] || Date.now() - JWKS_AT[prov] > 3600000 || i === 1) {
+      const r = await fetch(KEYS[prov]);
+      JWKS[prov] = (await r.json()).keys || [];
+      JWKS_AT[prov] = Date.now();
     }
-    const k = JWKS.find((x) => x.kid === kid);
+    const k = JWKS[prov].find((x) => x.kid === kid);
     if (k) return k;
   }
   return null;
 }
 
 // ID トークン（RS256）を確かめて、中身を返す。違えば null
-async function verifyIdToken(idt, clientId, nonce) {
+async function verifyIdToken(idt, clientId, nonce, prov = 'ms') {
   const part = String(idt || '').split('.');
   if (part.length !== 3) return null;
   let hd, pl;
   try { hd = b64uJson(part[0]); pl = b64uJson(part[1]); } catch { return null; }
   if (hd.alg !== 'RS256' || !hd.kid) return null;
-  const k = await msKey(hd.kid);
+  const k = await jwk(prov, hd.kid);
   if (!k) return null;
   const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: k.n, e: k.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
   const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(part[2]), new TextEncoder().encode(part[0] + '.' + part[1]));
   if (!ok) return null;
   const now = Date.now() / 1000;
   if (pl.aud !== clientId || !(pl.exp > now - 300) || (pl.nbf && pl.nbf > now + 300)) return null;
-  if (!pl.tid || !pl.oid || pl.iss !== 'https://login.microsoftonline.com/' + pl.tid + '/v2.0') return null;
-  if (nonce && pl.nonce !== nonce) return null;
+  if (prov === 'google') {
+    if (!pl.sub || (pl.iss !== 'https://accounts.google.com' && pl.iss !== 'accounts.google.com')) return null;
+  } else if (!pl.tid || !pl.oid || pl.iss !== 'https://login.microsoftonline.com/' + pl.tid + '/v2.0') return null;
+  if (!nonce || pl.nonce !== nonce) return null;
   return pl;
 }
 
-async function login(req, db, clientId) {
-  if (!clientId) return json({ error: 'ログインの設定がありません' }, 503);
-  const b = await req.json().catch(() => ({}));
-  const pl = await verifyIdToken(b.id_token, clientId, b.nonce);
-  if (!pl) return json({ error: 'ログインを確かめられませんでした' }, 401);
-  const pid = 'ms_' + (await sha(pl.tid + ':' + pl.oid)).slice(0, 40);
-  const tok = rnd(40, 'abcdefghijkmnpqrstuvwxyz23456789');
+function accountOf(db, pid) { return db.prepare('SELECT pid, name, email, created, cloud FROM accounts WHERE pid = ?').bind(pid).first(); }
+
+// 前からの Microsoft のユーザー（アカウントの表ができる前）に、今の ID のままアカウントを作る
+async function ensureAccount(db, pid, name = '', email = '') {
+  const a = await accountOf(db, pid);
+  if (a || !pid.startsWith('ms_')) return a;
   const now = Date.now();
+  await db.batch([
+    db.prepare('INSERT OR IGNORE INTO accounts (pid, name, email, created, cloud) VALUES (?, ?, ?, ?, NULL)').bind(pid, name, email, now),
+    db.prepare('INSERT OR IGNORE INTO idents (prov, sub, pid, email, created) VALUES (?, ?, ?, ?, ?)').bind('ms', pid.slice(3), pid, email, now),
+  ]);
+  return accountOf(db, pid);
+}
+
+// 前に Microsoft でログインしたことがあるか（ログインしたままの端末があるか、プロジェクトのメンバーになっているか）
+async function legacyMs(db, pid) {
+  if (await db.prepare('SELECT 1 FROM sessions WHERE pid = ? LIMIT 1').bind(pid).first()) return true;
+  return !!(await db.prepare("SELECT 1 FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL LIMIT 1").bind(pid).first());
+}
+
+function cloudOf(a) {
+  try { return JSON.parse((a && a.cloud) || '{}') || {}; } catch { return {}; }
+}
+function accountJson(a, ids) {
+  return { pid: a.pid, name: a.name || '', email: a.email || '', created: a.created, idents: ids.map((i) => ({ prov: i.prov, email: i.email || '' })), cloud: cloudOf(a) };
+}
+async function identsOf(db, pid) { return (await db.prepare('SELECT prov, email FROM idents WHERE pid = ? ORDER BY created').bind(pid).all()).results; }
+
+// Microsoft・Google でログインする。
+// - そのログインの方法が付いたアカウントがあれば、ログインする
+// - link：ログインしたままなら、今のアカウントにログインの方法を足す
+// - なければ、前からの Microsoft のユーザーは今の ID のままアカウントを作る。ほかは create（表示名）があれば作り、なければ signup を返す（Portal で作成の画面を出す）
+async function login(req, db, ids) {
+  const b = await req.json().catch(() => ({}));
+  const prov = b.prov === 'google' ? 'google' : 'ms';
+  const clientId = ids[prov];
+  if (!clientId) return json({ error: 'ログインの設定がありません' }, 503);
+  const pl = await verifyIdToken(b.id_token, clientId, b.nonce, prov);
+  if (!pl) return json({ error: 'ログインを確かめられませんでした' }, 401);
+  if (prov === 'google' && pl.email_verified === false) return json({ error: 'Google アカウントのメールアドレスが確かめられていません' }, 401);
+  const sub = prov === 'ms' ? (await sha(pl.tid + ':' + pl.oid)).slice(0, 40) : String(pl.sub).slice(0, 80);
+  const email = String(pl.preferred_username || pl.email || '').slice(0, 200);
+  const name = cleanName(pl.name, '');
+  const now = Date.now();
+  const old = await who(req, db).catch(() => null);
+  const id = await db.prepare('SELECT pid FROM idents WHERE prov = ? AND sub = ?').bind(prov, sub).first();
+  let pid = id && id.pid;
+  if (b.link) {
+    if (!old || !acctPid(old)) return json({ error: 'ログインしてから追加してください' }, 401);
+    if (pid && pid !== old) return json({ error: 'このアカウントは、別の Yahibo アカウントで使われています' }, 409);
+    if (!(await ensureAccount(db, old))) return json({ error: 'アカウントがありません' }, 404);
+    if (!pid) await db.prepare('INSERT INTO idents (prov, sub, pid, email, created) VALUES (?, ?, ?, ?, ?)').bind(prov, sub, old, email, now).run();
+    return json({ linked: true, account: accountJson(await accountOf(db, old), await identsOf(db, old)) });
+  }
+  if (!pid && prov === 'ms') {
+    const legacy = 'ms_' + sub;
+    if (!(await accountOf(db, legacy)) && (await legacyMs(db, legacy))) { await ensureAccount(db, legacy, name, email); pid = legacy; }
+  }
+  if (!pid) {
+    if (!b.create) return json({ signup: true, prov, name, email });
+    pid = 'ya_' + rnd(24, 'abcdefghijkmnpqrstuvwxyz23456789');
+    await db.batch([
+      db.prepare('INSERT INTO accounts (pid, name, email, created, cloud) VALUES (?, ?, ?, ?, NULL)').bind(pid, cleanName(b.create.name, name || 'ユーザー'), email, now),
+      db.prepare('INSERT INTO idents (prov, sub, pid, email, created) VALUES (?, ?, ?, ?, ?)').bind(prov, sub, pid, email, now),
+    ]);
+  }
+  const tok = rnd(40, 'abcdefghijkmnpqrstuvwxyz23456789');
   await db.prepare('INSERT INTO sessions (h, pid, created) VALUES (?, ?, ?)').bind(await sha(tok), pid, now).run();
   // ログインする前の pid（この端末）で入っていたプロジェクトを、ログインした pid に移す
-  const old = await who(req, db).catch(() => null);
-  if (old && old !== pid && !old.startsWith('ms_')) {
+  if (old && old !== pid && !acctPid(old)) {
     const rows = (await db.prepare("SELECT path, data FROM docs WHERE path LIKE 'p/%/members/' || ? AND data IS NOT NULL").bind(old).all()).results;
     for (const r of rows) {
       const np = r.path.slice(0, -old.length) + pid;
@@ -445,7 +514,45 @@ async function login(req, db, clientId) {
       await put(db, r.path, null);
     }
   }
-  return json({ pid, tok, name: cleanName(pl.name, ''), email: pl.preferred_username || pl.email || '' });
+  const a = await accountOf(db, pid);
+  return json({ pid, tok, name: (a && a.name) || name, email, prov, account: a ? accountJson(a, await identsOf(db, pid)) : null });
+}
+
+// クラウドの紐づけ：名前（メールアドレス）だけを置く。ログインの鍵は置かない
+const CLOUDS = ['onedrive', 'gdrive', 'dropbox'];
+function cleanCloud(old, v) {
+  const o = { ...old };
+  if (!v || typeof v !== 'object') return o;
+  for (const k of CLOUDS) {
+    if (!(k in v)) continue;
+    const x = v[k];
+    if (x == null) delete o[k];
+    else if (typeof x === 'object') o[k] = { email: String(x.email || '').slice(0, 200), at: Date.now() };
+  }
+  return o;
+}
+
+async function accountApi(req, db, pid, sub) {
+  if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+  const a = await ensureAccount(db, pid);
+  if (!a) return json({ error: 'アカウントがありません' }, 404);
+  if (!sub && req.method === 'GET') return json({ account: accountJson(a, await identsOf(db, pid)) });
+  if (!sub && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const name = typeof b.name === 'string' ? cleanName(b.name, a.name || '') : a.name;
+    const cloud = b.cloud ? cleanCloud(cloudOf(a), b.cloud) : cloudOf(a);
+    await db.prepare('UPDATE accounts SET name = ?, cloud = ? WHERE pid = ?').bind(name, JSON.stringify(cloud), pid).run();
+    return json({ account: accountJson(await accountOf(db, pid), await identsOf(db, pid)) });
+  }
+  if (sub === 'unlink' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const prov = b.prov === 'google' ? 'google' : 'ms';
+    const list = await identsOf(db, pid);
+    if (!list.some((i) => i.prov !== prov)) return json({ error: '最後のログインの方法は解除できません' }, 400);
+    await db.prepare('DELETE FROM idents WHERE pid = ? AND prov = ?').bind(pid, prov).run();
+    return json({ account: accountJson(a, await identsOf(db, pid)) });
+  }
+  return json({ error: 'ありません' }, 404);
 }
 
 export async function onRequest(ctx) {
@@ -457,12 +564,13 @@ export async function onRequest(ctx) {
   const route = seg.join('/');
   ROOM_NS = env.ROOM || null;
   const clientId = env.MS_CLIENT_ID || CLIENT_ID;
-  if (route === 'ping') return json({ ok: !!db, v: 3, clientId, ws: !!env.ROOM });
+  const googleId = env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID || '';
+  if (route === 'ping') return json({ ok: !!db, v: 4, clientId, googleId, ws: !!env.ROOM });
   if (!db) return json({ error: 'D1 のデータベース（DB）がつながっていません' }, 503);
   await setup(db);
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
   if (seg[0] === 'p' && isId(seg[1]) && seg[2] === 'ws' && seg.length === 3) return toRoom(req, db, seg[1]);
-  if (route === 'login' && req.method === 'POST') return login(req, db, clientId);
+  if (route === 'login' && req.method === 'POST') return login(req, db, { ms: clientId, google: googleId });
   if (route === 'logout' && req.method === 'POST') {
     await db.prepare('DELETE FROM sessions WHERE h = ?').bind(await sha(req.headers.get('x-tok') || '')).run();
     return json({ ok: true });
@@ -470,6 +578,8 @@ export async function onRequest(ctx) {
   const pid = await who(req, db);
   if (!pid) return json({ error: 'この端末を確かめられませんでした' }, 401);
 
+  // Yahibo アカウント：GET・POST /api/account（表示名・クラウド）、POST /api/account/unlink（ログインの方法の解除）
+  if (seg[0] === 'account' && seg.length <= 2) return accountApi(req, db, pid, seg[1] || '');
   // プロジェクトの一覧・作成・参加
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
   if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));

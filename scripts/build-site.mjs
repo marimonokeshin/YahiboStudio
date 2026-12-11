@@ -128,7 +128,7 @@ function top() {
 </div></section>
 <section class="sec band"><div class="wrap">
   <h2>はじめかた</h2><p class="lead">授業や部活動でも、すぐに始められます</p>
-  <div class="flow"><div><b>ログイン</b><span>学校・職場・個人の Microsoft アカウント</span></div><div><b>プロジェクトを作る</b><span>招待コードでメンバーを呼ぶ</span></div><div><b>台本を書く</b><span>同時編集・役割ごとの権限</span></div><div><b>動画にする</b><span>Matsuko Editor に読み込む</span></div></div>
+  <div class="flow"><div><b>ログイン</b><span>Microsoft・Google のアカウントで Yahibo アカウントを作成</span></div><div><b>プロジェクトを作る</b><span>招待コードでメンバーを呼ぶ</span></div><div><b>台本を書く</b><span>同時編集・役割ごとの権限</span></div><div><b>動画にする</b><span>Matsuko Editor に読み込む</span></div></div>
 </div></section>
 </main>`,
   });
@@ -183,7 +183,7 @@ function guide() {
   <div class="gcards">${GUIDES.map((g) => `<a class="gcard" href="/guide/${g.slug}/">${gicon(g.icon)}<b>${h(g.name)}</b><span>${h(g.desc)}</span></a>`).join('')}</div>
   ${sec('start', num(1), 'はじめての方へ', [
     '<b>Yahibo Studio Portal を開く</b>「<a href="/app/">アプリを開く</a>」からアクセスします。アプリとプロジェクトの入り口です。',
-    '<b>ログインする</b>学校・職場・個人の Microsoft アカウントでログインします。',
+    '<b>ログインする</b>Microsoft（学校・職場・個人）か Google のアカウントで、Yahibo アカウントを作成してログインします。',
     '<b>プロジェクトを作る・参加する</b>「新規プロジェクト」から作成するか、共有された招待コードで「参加」します。',
     '<b>台本を書く</b>Scenario Writer で企画書・構成・絵コンテ・台本を作成します。',
     '<b>動画を編集する</b>Matsuko Editor で素材を編集し、動画として書き出します。',

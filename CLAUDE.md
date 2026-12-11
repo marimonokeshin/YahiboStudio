@@ -8,7 +8,7 @@
 サーバーには、もう使われているプロジェクトとメンバーのデータがある。変更は、**今のデータがそのまま読めて、消えない・変わらない**ことをいちばんに考えて、慎重に進める。
 
 - データの場所：
-  - D1（`functions/api/[[path]].js`）：`docs`（`sections/<項目>` などの JSON）・`projects`・`members` のほか、`users`・`sessions`・`tickets`・`thumbs`・`counter`・`presence2`
+  - D1（`functions/api/[[path]].js`）：`docs`（`sections/<項目>` などの JSON）・`projects`・`members` のほか、`users`・`sessions`・`tickets`・`thumbs`・`counter`・`presence2`・`links`・`accounts`・`idents`（Yahibo アカウント。人の ID の `ms_…`（前からの Microsoft のユーザー）と `ya_…` は変えない）
   - 同時編集：`collab/worker/` の Durable Object（Yjs の文書）
 - 守ること：
   - 表は `CREATE TABLE IF NOT EXISTS`、列は `ALTER TABLE … ADD COLUMN` で足すだけにする。表や列の削除・名前の変更、中身をまとめて書き換える・消す処理はしない。
