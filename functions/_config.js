@@ -5,4 +5,4 @@ export const CLIENT_ID = '';
 
 // Google Cloud の「OAuth クライアント ID」（ウェブ アプリケーション。….apps.googleusercontent.com）。
 // Pages の環境変数 GOOGLE_CLIENT_ID があれば、そちらを使う。空のときは、Google でログインのボタンを出さない
-export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_CLIENT_ID = '1067697618668-m5304cdan5eeevjrsc15rm96e3kn7ahe.apps.googleusercontent.com';
