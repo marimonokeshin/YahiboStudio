@@ -214,6 +214,105 @@ body.desk input,body.desk textarea,body.desk .val,body.desk .dif,body.desk .uni{
 .ib.hm{color:var(--mu);text-decoration:none}
 body.desk #toast{bottom:auto;top:44px;transform:translate(-50%,-8px)}
 body.desk #toast.on{transform:translate(-50%,0)}
+.dsec{margin:0 0 16px}
+.dsec h2{font-size:12px;font-weight:600;color:var(--mu);margin:0 0 6px}
+.dsec .row{margin-top:8px}
+.dests .dck{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.dests .dnm{display:flex;flex-direction:column;min-width:0}
+.dests b{font-weight:500}
+.dests .mu{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.cpt{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tag.ok{color:var(--ok,#2d8a4e);border-color:currentColor}
+.tbl .c-cp{width:200px}
+@media (max-width:760px){.tbl .c-cp{display:none}}
+/* ---------- 素材ライブラリ（ホーム・素材・右のパネル） ---------- */
+.tabs .hm{align-self:center;margin-right:4px;color:var(--tx)}
+.tsr{display:flex;align-items:center;gap:6px;align-self:center;height:28px;width:240px;padding:0 9px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--mu);margin-right:6px}
+.tsr input{border:0;outline:0;background:none;flex:1;min-width:0;color:var(--tx);font-size:12px}
+.tsr:focus-within{border-color:var(--ac)}
+.nva{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:0;background:none;color:var(--ac);cursor:pointer;font-size:12px;border-radius:6px;text-align:left}
+.nva:hover{background:var(--bg2)}
+.nv svg{color:var(--mu)}
+.nv.on svg{color:var(--ac)}
+.nv.wn .c{color:#b56a00;font-weight:600}
+.nv .dot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ac);color:#fff;font-size:10px;font-weight:600}
+.sec{margin-bottom:26px}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sh h2{margin:0;font-size:14px;font-weight:600}
+.sh .btn{height:24px;padding:0 10px;font-size:12px;border-color:transparent;color:var(--ac)}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.hero:has(> .hcard:only-child){grid-template-columns:1fr}
+.hcard{border:1px solid var(--bd);border-radius:10px;padding:18px 20px;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:96px}
+.hcard:first-child{border-style:dashed;background:var(--bg1)}
+.hct{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hct b{font-size:16px;font-weight:600;flex:1;min-width:180px}
+.hct b span{color:var(--ac)}
+.hwn{border-color:#f0c477;background:#fff8ea}
+.hwn b{font-weight:600;color:#8a5200}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.scard{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;text-align:left;min-width:0}
+.scard:hover{border-color:var(--ac);box-shadow:0 1px 6px rgba(10,100,216,.12)}
+.scard .fv{width:32px;height:32px;font-size:13px}
+.scn{display:flex;flex-direction:column;min-width:0;flex:1}
+.scn b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scn .mu{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scm{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11px;color:var(--mu);white-space:nowrap}
+.t-wn{color:#b56a00;font-weight:500}
+.mt .c-nm{min-width:0}
+.ext{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;font-size:9.5px;font-weight:700;letter-spacing:.02em;flex:none;background:#e9eef8;color:#2b5aa8}
+.ext.k-se{background:#f6ebf2;color:#9a3b74}
+.ext.k-visual{background:#e8f4ec;color:#2f7a47}
+.ext.k-other{background:var(--bg2);color:var(--mu)}
+.mt td.c-nm .nmw b{max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.st-ok{color:#2f7a47}.st-wn{color:#b56a00}.st-up{color:var(--ac)}
+.mprev{height:120px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#eef3fb,#dde7f7);color:#2b5aa8;font-weight:700;font-size:12px}
+.mprev svg{width:30px;height:30px;stroke-width:1.3}
+.mprev.k-se{background:linear-gradient(135deg,#faf0f6,#f1dcea);color:#9a3b74}
+.mprev.k-visual{background:linear-gradient(135deg,#eef8f1,#d9eedf);color:#2f7a47}
+.mprev.k-other{background:var(--bg1);color:var(--mu)}
+.mnm{font-weight:600;word-break:break-all}
+.kvg{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px 10px;font-size:12px}
+.kvg .k{color:var(--mu)}
+.kvg .v{min-width:0;word-break:break-word}
+.kvg .lnk{color:var(--ac);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.wide{width:100%;justify-content:center;height:32px}
+@media (prefers-color-scheme:dark){
+  .hwn{border-color:#6b4a14;background:#2f2716}.hwn b{color:#f0b55a}
+  .t-wn,.st-wn,.nv.wn .c{color:#f0b55a}.st-ok{color:#5cc27e}
+  .ext{background:#22324d;color:#8db4f2}.ext.k-se{background:#3c2433;color:#e59bc6}.ext.k-visual{background:#1f3a29;color:#7fd29a}
+  .mprev{background:linear-gradient(135deg,#1f2c42,#26344d);color:#8db4f2}.mprev.k-se{background:linear-gradient(135deg,#382231,#43283a);color:#e59bc6}.mprev.k-visual{background:linear-gradient(135deg,#1d3427,#21402d);color:#7fd29a}
+}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .tsr{display:none}
+  .mt td.c-nm .nmw b{max-width:150px}
+}
+th.c-nm{display:table-cell}
+.sb{width:22px;height:22px;display:inline-grid;place-items:center;border:0;background:none;padding:0;color:var(--bd);cursor:pointer;vertical-align:middle;margin-right:4px}
+.sb:hover{color:var(--mu)}
+.sb.on,.ib.sb.on{color:#e0a100}
+.sb.on svg{fill:currentColor}
+.tgs{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tg{font-size:10.5px;line-height:16px;padding:0 6px;border-radius:8px;background:var(--bg2);color:var(--mu);white-space:nowrap}
+.c-wf{width:110px}
+.wf{display:block;width:96px;height:22px;color:var(--mu)}
+tr.sel .wf,tr:hover .wf{color:var(--ac)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mprev.au{position:relative;padding:0 14px}
+.wf.big{width:100%;height:80px;color:currentColor}
+.mprev .pl{position:absolute;left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--ac);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mprev .pl svg{width:14px;height:14px;fill:currentColor}
+.pin{height:28px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);width:100%}
+.pin:focus{outline:0;border-color:var(--ac)}
+.fld .k{font-size:12px}
+.st-er{color:var(--dn)}
+.hwn .mu{margin-top:-6px}
+.mt td.c-nm{white-space:nowrap}
+.mt .c-sz,.mt .c-t{white-space:nowrap}
+.mt .nmw{vertical-align:middle}
+.tgs{flex-wrap:nowrap;overflow:hidden;max-width:220px}
 
 </style>
 </head>
@@ -389,6 +488,68 @@ function foldSame(rows, ctx = 3) {
   if (skip) out.push({ fold: skip });
   return out;
 }
+const VIDEO = ["mp4", "mov", "m4v", "webm", "mkv", "avi", "mts", "m2ts", "wmv"];
+const AUDIO = ["mp3", "wav", "m4a", "aac", "flac", "ogg", "oga", "opus", "aif", "aiff", "wma"];
+const IMAGE = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic", "svg"];
+function kindOfName(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  const e = m ? m[1].toLowerCase() : "";
+  if (VIDEO.includes(e)) return "映像";
+  if (AUDIO.includes(e)) return "音声";
+  if (IMAGE.includes(e)) return "画像";
+  return "その他";
+}
+function dayStart(t) {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+function dayLabel(at, now) {
+  if (!at) return "日付なし";
+  const a = dayStart(at), n = dayStart(now);
+  if (a >= n) return "今日";
+  if (a >= n - 864e5) return "昨日";
+  if (a >= n - 6 * 864e5) return "この 1 週間";
+  const d = new Date(at);
+  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
+}
+function dupKey(name, size) {
+  const n = String(name || "").toLowerCase().replace(/ \(\d+\)(?=\.[^.]+$|$)/, "").trim();
+  return n + "|" + (size || 0);
+}
+function findDups(L) {
+  const by = /* @__PURE__ */ new Map();
+  L.forEach((x) => {
+    if (!x.size) return;
+    const k = dupKey(x.name, x.size);
+    const g = by.get(k);
+    if (g) g.push(x);
+    else by.set(k, [x]);
+  });
+  for (const [k, g] of by) if (g.length < 2) by.delete(k);
+  return by;
+}
+function sameAs(r, L) {
+  return L.find((x) => x !== r && x.id !== r.id && (r.url && x.url === r.url || r.size > 0 && dupKey(x.name, x.size) === dupKey(r.name, r.size))) || null;
+}
+const DAY = 864e5;
+function expState(exp, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(exp || "");
+  if (!m) return { st: "", days: 0 };
+  const end = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime();
+  const days = Math.ceil((end - now) / DAY);
+  return { st: end < now ? "past" : days <= 14 ? "soon" : "", days };
+}
+function termsOld(at, now, days = 90) {
+  return !!at && now - at > days * DAY;
+}
+function parseTags(s) {
+  const out = [];
+  String(s || "").split(/[,、，\s]+/).map((x) => x.trim().slice(0, 20)).filter(Boolean).forEach((x) => {
+    if (!out.includes(x)) out.push(x);
+  });
+  return out.slice(0, 20);
+}
 typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message) {
   var e = new Error(message);
   return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
@@ -398,6 +559,9 @@ function transformCallback(callback, once = false) {
 }
 async function invoke(cmd, args = {}, options) {
   return window.__TAURI_INTERNALS__.invoke(cmd, args, options);
+}
+function convertFileSrc(filePath, protocol = "asset") {
+  return window.__TAURI_INTERNALS__.convertFileSrc(filePath, protocol);
 }
 var TauriEvent;
 (function(TauriEvent2) {
@@ -451,8 +615,14 @@ const ENGINES = [
 ];
 const EDIT_ROLES = ["管理者", "企画担当"];
 const st = {
-  view: "mine",
-  // mine・プロジェクトの ID
+  view: DESK ? "home" : "mine",
+  // home・mine・m:<分類>・dest:<保存先>・dl・terms・プロジェクトの ID
+  msel: "",
+  // 選んだ素材
+  allow: {},
+  // チームの「使ってよい素材」：プロジェクトの ID → [{ id, name, size, site, siteName, by, at }]
+  lib: [],
+  // ほかの保存先にある素材（mb_library）
   kind: "all",
   q: "",
   sel: "",
@@ -569,6 +739,11 @@ async function loadTeam(id) {
     const m = /^media\/sites\/([A-Za-z0-9_-]+)$/.exec(d.path || "");
     return m && d.data ? cleanSite(d.data, m[1]) : null;
   }).filter(Boolean);
+  st.allow[id] = (j.docs || []).map((d) => {
+    const m = /^media\/allow\/([A-Za-z0-9_-]+)$/.exec(d.path || "");
+    const x = m && d.data;
+    return x && typeof x.name === "string" ? { id: m[1], name: x.name.slice(0, 200), size: +x.size || 0, site: String(x.site || ""), siteName: String(x.siteName || ""), by: String(x.by || ""), at: +x.at || 0 } : null;
+  }).filter(Boolean);
 }
 async function loadAcct() {
   if (!logged()) {
@@ -582,7 +757,8 @@ async function loadAcct() {
     st.acct = null;
   }
 }
-const scopeOf = () => st.view === "mine" ? "me" : st.view;
+const isProj = (v) => st.projects.some((p) => p.id === v);
+const scopeOf = () => isProj(st.view) ? st.view : "me";
 const tkey = (sc, site) => sc + "|" + site;
 function loadJson(k) {
   try {
@@ -650,18 +826,18 @@ function openCompare(sc, site, a, b) {
   });
 }
 function list() {
-  return st.view === "mine" ? st.mine : st.team[st.view] || [];
+  return isProj(st.view) ? st.team[st.view] || [] : st.mine;
 }
 function proj() {
   return st.projects.find((p) => p.id === st.view) || null;
 }
 function canEdit() {
-  if (st.view === "mine") return true;
+  if (!isProj(st.view)) return true;
   const p = proj();
   return !!(p && (p.roles || []).some((r) => EDIT_ROLES.includes(r)));
 }
 async function saveSite(s) {
-  if (st.view === "mine") {
+  if (!isProj(st.view)) {
     if (logged()) await api("media/sites", { id: s.id, data: siteData(s) });
     const L = st.mine.filter((x) => x.id !== s.id).concat([s]);
     st.mine = L;
@@ -677,7 +853,7 @@ async function saveSite(s) {
   st.team[st.view] = list().filter((x) => x.id !== s.id).concat([s]);
 }
 async function delSite(id) {
-  if (st.view === "mine") {
+  if (!isProj(st.view)) {
     if (logged()) await api("media/sites/delete", { id });
     st.mine = st.mine.filter((x) => x.id !== id);
     if (!logged()) ls(LKEY, JSON.stringify(st.mine));
@@ -700,7 +876,17 @@ const I = {
   down: '<path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/>',
   folder: '<path d="M3 5.5h5l1.5 2H17v8H3z"/>',
   play: '<path d="M7 5v10l8-5z"/>',
-  house: '<path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/>'
+  house: '<path d="M3 9l7-6 7 6v8H12v-5H8v5H3z"/>',
+  clock: '<circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/>',
+  note: '<path d="M8 14.5V5l8-1.5V13"/><circle cx="6" cy="14.5" r="2"/><circle cx="14" cy="13" r="2"/>',
+  bell: '<path d="M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.5 1.5h-12zM8.5 16.5h3"/>',
+  image: '<rect x="3" y="4.5" width="14" height="11" rx="1.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/>',
+  warn: '<path d="M10 3.5 17 16H3zM10 8.5v3.5M10 14v.5"/>',
+  grid: '<rect x="3.5" y="3.5" width="5" height="5"/><rect x="11.5" y="3.5" width="5" height="5"/><rect x="3.5" y="11.5" width="5" height="5"/><rect x="11.5" y="11.5" width="5" height="5"/>',
+  pc: '<rect x="3" y="4" width="14" height="9" rx="1"/><path d="M7 16.5h6M10 13v3.5"/>',
+  cloud: '<path d="M6 15.5h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 6.2 8.6 3.5 3.5 0 0 0 6 15.5z"/>',
+  doc: '<path d="M5.5 3h6l3 3v11h-9zM11.5 3v3h3M8 10h4.5M8 13h4.5"/>',
+  send: '<path d="M3.5 10 16.5 4l-4 12.5-3-5.5z"/>'
 };
 const svg = (k) => '<svg viewBox="0 0 20 20" aria-hidden="true">' + I[k] + "</svg>";
 const ib = (a, v, k, name, cls) => '<button class="ib' + (cls ? " " + cls : "") + '" data-a="' + a + '"' + (v != null ? ' data-v="' + h(v) + '"' : "") + ' title="' + name + '" aria-label="' + name + '">' + svg(k) + "</button>";
@@ -718,7 +904,8 @@ function tabs() {
     return tb(t2.id, (s ? s.name : "規約") + (t2.a ? "：規約の比較" : "：規約の写し"), true);
   }).join("");
   const portal = DESK ? ib("portal", null, "house", "Yahibo Studio Portal", "hm") : '<a class="ib hm" href="' + PORTAL + '" title="Yahibo Studio Portal" aria-label="Yahibo Studio Portal">' + svg("house") + "</a>";
-  return '<header class="tabs" id="bar"><span class="logo" aria-hidden="true"></span><div class="tbs">' + tb("home", "ホーム", false) + more + "</div>" + (DESK ? ib("newTab", null, "plus", "新しいタブ", "nt") : "") + '<span class="grow"></span>' + acct + portal + "</header>";
+  const q = '<label class="tsr hide-s">' + svg("srch") + '<input data-in="tq" type="search" placeholder="素材とサイトを検索" aria-label="素材とサイトを検索" value="' + h(st.q) + '"></label>';
+  return '<header class="tabs" id="bar">' + portal + '<div class="tbs">' + tb("home", "ホーム", false) + more + "</div>" + (DESK ? '<button class="btn sm nt" data-a="newTab">' + svg("plus") + '<span class="hide-s">新しいタブ</span></button>' : "") + '<span class="grow"></span>' + q + acct + "</header>";
 }
 function siteIn(sc, id) {
   return (sc === "me" ? st.mine : st.team[sc] || []).find((x) => x.id === id) || null;
@@ -729,27 +916,207 @@ function termsCell(s) {
   return l ? '<span class="mu">' + fmtDay(l.at) + "</span>" : "";
 }
 function nav() {
-  const n = (v, icon, label, c) => '<button class="nv' + (st.view === v ? " on" : "") + '" data-a="view" data-v="' + h(v) + '">' + svg(icon) + '<span class="nl">' + h(label) + "</span>" + (c != null ? '<span class="c">' + c + "</span>" : "") + "</button>";
-  let s = n("mine", "star", "素材サイト", st.mine.length);
-  if (DESK) s += n("dl", "down", "ダウンロード", st.dls.length || null);
-  if (logged()) {
-    s += '<div class="nvh">プロジェクト</div>';
-    s += st.projects.length ? st.projects.map((p) => n(p.id, "team", p.name || "無題のプロジェクト", st.team[p.id] ? st.team[p.id].length : null)).join("") : '<div class="nve">なし</div>';
+  const n = (v, icon, label, c, cls) => '<button class="nv' + (st.view === v ? " on" : "") + (cls ? " " + cls : "") + '" data-a="view" data-v="' + h(v) + '">' + svg(icon) + '<span class="nl">' + h(label) + "</span>" + (c ? '<span class="c">' + c + "</span>" : "") + "</button>";
+  const hd = (t, extra) => '<div class="nvh"><span>' + h(t) + "</span></div>";
+  let s = n("home", "clock", "最近") + (DESK ? n("star", "star", "スター付き", Object.keys(META).filter((k) => META[k].star).length || "") : "");
+  if (DESK) {
+    const M = mats(), cnt = (c) => M.filter((x) => matIn(x, c)).length || "";
+    s += n("dl", "down", "ダウンロード", st.dls.filter((r) => r.state === "doing").length ? '<b class="dot">' + st.dls.filter((r) => r.state === "doing").length + "</b>" : "");
+    s += hd("素材") + n("m:all", "grid", "すべての素材", M.length || "") + n("m:music", "note", "音楽", cnt("music")) + n("m:se", "bell", "効果音", cnt("se")) + n("m:visual", "image", "画像・動画", cnt("visual")) + n("m:nc", "warn", "要確認", cnt("nc"), cnt("nc") ? "wn" : "") + (cols().length ? hd("コレクション") + cols().map((c) => n("col:" + c[0], "folder", c[0], c[1])).join("") : "");
+    s += hd("保存先") + n("dest:pc", "pc", "この PC") + (st.conf.dests || []).map((d) => n("dest:" + d.id, d.kind === "team" || d.kind === "folder" ? "team" : "cloud", d.name, d.on ? "" : '<span class="mu">オフ</span>')).join("") + '<button class="nva" data-a="view" data-v="dl">' + svg("plus") + "保存先を追加</button>";
   }
+  if (logged()) s += hd("チームのプロジェクト") + (st.projects.length ? st.projects.map((p) => n(p.id, "team", p.name || "無題のプロジェクト", st.team[p.id] ? st.team[p.id].length : "")).join("") : '<div class="nve">なし</div>');
+  s += hd("素材サイト") + n("mine", "star", "登録したサイト", st.mine.length || "") + (logged() ? n("terms", "doc", "規約の写し") : "");
   return '<nav class="nav" aria-label="一覧">' + s + "</nav>";
 }
+let META = {};
+try {
+  META = JSON.parse(ls("ymb.meta") || "{}") || {};
+} catch (e) {
+  META = {};
+}
+const metaOf = (path) => META[path] || {};
+function setMeta(path, patch) {
+  const m = Object.assign({}, META[path], patch);
+  Object.keys(m).forEach((k) => {
+    const v = m[k];
+    if (v == null || v === "" || v === false || Array.isArray(v) && !v.length) delete m[k];
+  });
+  if (Object.keys(m).length) META[path] = m;
+  else delete META[path];
+  ls("ymb.meta", JSON.stringify(META));
+}
+function cols() {
+  const o = {};
+  Object.keys(META).forEach((k) => {
+    const c = META[k].col;
+    if (c) o[c] = (o[c] || 0) + 1;
+  });
+  return Object.keys(o).sort().map((c) => [c, o[c]]);
+}
+function hashKey(t) {
+  let x = 2166136261;
+  for (let i = 0; i < t.length; i++) {
+    x ^= t.charCodeAt(i);
+    x = Math.imul(x, 16777619);
+  }
+  return "a" + (x >>> 0).toString(36);
+}
+function allowIn(x) {
+  const k = dupKey(x.name, x.size);
+  return st.projects.filter((p) => (st.allow[p.id] || []).some((a) => dupKey(a.name, a.size) === k));
+}
+function siteAny(id) {
+  if (!id) return null;
+  return st.mine.find((x) => x.id === id) || Object.keys(st.team).map((k) => st.team[k].find((x) => x.id === id)).find(Boolean) || null;
+}
+function mats() {
+  const L = st.dls.filter((r) => r.state === "done").map((r) => ({ key: "d:" + r.id, rec: r, name: r.name, path: r.path, at: r.at, size: r.size, ctx: r.ctx || {}, page: r.page, url: r.url, where: ["この PC"].concat((r.copies || []).filter((c) => c.state === "done").map((c) => c.name)), copies: r.copies || [] }));
+  const names = {};
+  L.forEach((x) => {
+    names[x.name.toLowerCase() + "|" + x.size] = 1;
+  });
+  st.lib.forEach((x) => {
+    if (names[x.name.toLowerCase() + "|" + x.size]) return;
+    const m = x.meta || {}, d = (st.conf.dests || []).find((y) => y.id === x.dest);
+    L.push({ key: "f:" + x.path, name: x.name, path: x.path, at: m.at || x.mt, size: x.size, ctx: m.site || {}, page: m.page || "", url: m.url || "", where: [d ? d.name : ""], dest: x.dest, copies: [] });
+  });
+  const now = Date.now();
+  L.forEach((x) => {
+    x.kind = kindOfName(x.name);
+    x.site = siteAny(x.ctx.site);
+    x.meta = metaOf(x.path);
+    x.exp = expState(x.meta.exp || "", now);
+    const l = x.ctx.site ? (st.latest[x.ctx.scope || "me"] || {})[x.ctx.site] : null;
+    x.old = l ? termsOld(l.at, now) : false;
+    x.dup = 0;
+  });
+  findDups(L).forEach((g) => g.forEach((x) => {
+    x.dup = g.length;
+  }));
+  return L.sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+function catOf(x) {
+  if (x.kind === "画像" || x.kind === "映像") return "visual";
+  if (x.kind !== "音声") return "other";
+  const k = x.site ? x.site.kinds || [] : [];
+  return k.includes("se") && !k.includes("music") ? "se" : "music";
+}
+function noCred(x) {
+  return !x.ctx || !x.ctx.name;
+}
+function chgOf(x) {
+  return !!(x.ctx.scope && x.ctx.site && st.chg[tkey(x.ctx.scope, x.ctx.site)]);
+}
+function needsCheck(x) {
+  return noCred(x) || !!x.exp.st || chgOf(x) || x.old || x.dup > 1;
+}
+function matIn(x, c) {
+  return c === "all" ? true : c === "nc" ? needsCheck(x) : catOf(x) === c;
+}
+function matState(x) {
+  if (x.copies.some((c) => c.state === "doing")) return ["up", x.copies.find((c) => c.state === "doing").name + " に保存中"];
+  if (x.exp.st === "past") return ["er", "期限切れ"];
+  if (noCred(x)) return ["wn", "クレジット未設定"];
+  if (chgOf(x)) return ["wn", "規約が変わった"];
+  if (x.exp.st === "soon") return ["wn", "期限まで " + Math.max(0, x.exp.days) + " 日"];
+  if (x.old) return ["wn", "規約の写しが古い"];
+  if (x.dup > 1) return ["wn", "重複"];
+  return ["ok", "クレジットあり"];
+}
+const EXT = (n) => ((/\.([a-z0-9]+)$/i.exec(n) || [])[1] || "").toUpperCase().slice(0, 4);
+function matTable(L) {
+  if (!L.length) return '<div class="empty">' + (st.q ? "該当する素材はありません" : "素材はありません") + "</div>";
+  return '<table class="tbl mt"><thead><tr><th class="c-nm">名前</th><th class="c-wf hide-s"><span class="vh">波形</span></th><th class="c-by">素材の元</th><th class="c-by hide-s">保存先</th><th class="c-by">ダウンロード</th><th class="c-t">状態</th><th class="c-sz hide-s">サイズ</th></tr></thead><tbody>' + L.map((x) => {
+    const stt = matState(x);
+    const au = x.kind === "音声", star = !!x.meta.star, tags = (x.meta.tags || []).concat(x.meta.col ? [x.meta.col] : []);
+    return '<tr class="' + (st.msel === x.key ? "sel" : "") + '" data-a="msel" data-v="' + h(x.key) + '"' + (au && DESK ? ' data-au="' + h(x.path) + '"' : "") + '><td class="c-nm"><button class="sb' + (star ? " on" : "") + '" data-a="matStar" data-v="' + h(x.key) + '" title="スター" aria-label="スター" aria-pressed="' + star + '">' + svg("star") + '</button><span class="ext k-' + catOf(x) + '">' + h(EXT(x.name) || "—") + '</span><span class="nmw"><b>' + h(x.name.replace(/\.[^.]+$/, "")) + '</b><span class="mu">' + h(x.kind) + (tags.length ? '</span><span class="tgs">' + tags.slice(0, 4).map((t) => '<span class="tg">' + h(t) + "</span>").join("") : "") + '</span></span></td><td class="c-wf hide-s">' + (au && DESK ? '<canvas class="wf" width="96" height="22" data-wf="' + h(x.path) + '" data-sz="' + (x.size || 0) + '"></canvas>' : "") + '</td><td class="c-by">' + h(x.ctx.name || "—") + '</td><td class="c-by hide-s">' + h(x.where.filter(Boolean).join("・")) + '</td><td class="c-by">' + h(whenOf(x.at)) + '</td><td class="c-t"><span class="st st-' + stt[0] + '">' + h(stt[1]) + '</span></td><td class="c-sz hide-s">' + h(fmtSize(x.size)) + "</td></tr>";
+  }).join("") + "</tbody></table>";
+}
+function whenOf(at) {
+  const d = dayLabel(at, Date.now()), t = new Date(at);
+  return d === "今日" || d === "昨日" ? d + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") : t.getMonth() + 1 + "/" + t.getDate();
+}
+function matQ(L) {
+  const ws = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return ws.length ? L.filter((x) => {
+    const t = (x.name + " " + (x.ctx.name || "") + " " + (x.meta.tags || []).join(" ") + " " + (x.meta.col || "")).toLowerCase();
+    return ws.every((w) => t.includes(w));
+  }) : L;
+}
+const CATS = { all: "すべての素材", music: "音楽", se: "効果音", visual: "画像・動画", nc: "要確認" };
+function matView() {
+  const v = st.view;
+  let L = mats(), title = "";
+  if (v.startsWith("m:")) {
+    L = L.filter((x) => matIn(x, v.slice(2)));
+    title = CATS[v.slice(2)];
+  } else if (v === "star") {
+    L = L.filter((x) => x.meta.star);
+    title = "スター付き";
+  } else if (v.startsWith("col:")) {
+    L = L.filter((x) => x.meta.col === v.slice(4));
+    title = v.slice(4);
+  } else if (v === "dest:pc") {
+    L = L.filter((x) => x.rec);
+    title = "この PC";
+  } else {
+    const id = v.slice(5), d = (st.conf.dests || []).find((y) => y.id === id);
+    L = L.filter((x) => x.dest === id || x.copies.some((c) => c.dest === id && c.state === "done"));
+    title = d ? d.name : "保存先";
+  }
+  return '<main class="main"><div class="hd"><h1>' + h(title) + '</h1><span class="mu">' + matQ(L).length + ' 件</span><span class="grow"></span>' + ib("libReload", null, "reload", "読み込み直す") + "</div>" + matTable(matQ(L)) + "</main>";
+}
+function homeView() {
+  const sites = st.mine.slice(0, 8), M = DESK ? mats() : [], nc = M.filter(needsCheck).length;
+  const why = [["クレジット未設定", M.filter(noCred).length], ["期限", M.filter((x) => x.exp.st).length], ["規約", M.filter((x) => chgOf(x) || x.old).length], ["重複", M.filter((x) => x.dup > 1).length]].filter((y) => y[1]).map((y) => y[0] + " " + y[1]).join("・");
+  const hero = '<div class="hero"><div class="hcard"><div class="hct"><b>素材サイトを<span>探して開く</span></b>' + (DESK ? btn("newTab", null, svg("plus") + "サイトを開く", "pri") : "") + "</div>" + (DESK ? "" : '<div class="wsrch">' + searchBox("wq", "Web を検索、またはアドレスを入力") + "</div>") + "</div>" + (DESK && nc ? '<div class="hcard hwn"><b>確認が必要な素材が ' + nc + ' 件</b><span class="mu">' + h(why) + "</span><div>" + btn("view", "m:nc", "素材を見る") + "</div></div>" : "") + "</div>";
+  const cards = sites.length ? '<div class="scards">' + sites.map((x) => {
+    const l = (st.latest.me || {})[x.id], chg = st.chg[tkey("me", x.id)], n = M.filter((m) => m.ctx.site === x.id).length;
+    return '<button class="scard" data-a="tileGo" data-v="' + h(x.id) + '" data-scope="me" title="' + h(x.name) + '">' + fv(x) + '<span class="scn"><b>' + h(x.name) + '</b><span class="mu">' + (x.kinds || []).map(kindLabel).join("・") + '</span></span><span class="scm">' + (DESK ? "<span>" + n + " 件</span>" : "") + (chg ? '<span class="t-wn">規約が変わった</span>' : l ? '<span class="mu">規約 ' + fmtDay(l.at) + "</span>" : x.terms ? "" : '<span class="mu">規約なし</span>') + "</span></button>";
+  }).join("") + "</div>" : '<div class="empty"><b>素材サイトがありません</b><div class="row">' + btn("rec", null, "おすすめから追加") + btn("add", null, svg("plus") + "サイトを追加", "pri") + "</div></div>";
+  const recent = DESK ? '<section class="sec"><div class="sh"><h2>最近の素材</h2><span class="grow"></span>' + btn("view", "m:all", "すべて") + "</div>" + matTable(matQ(M).slice(0, 8)) + "</section>" : "";
+  return '<main class="main"><section class="sec"><div class="sh"><h2>よく使う操作</h2></div>' + hero + '</section><section class="sec"><div class="sh"><h2>素材サイト</h2><span class="grow"></span>' + btn("view", "mine", "すべて") + "</div>" + cards + "</section>" + recent + "</main>";
+}
+function termsView() {
+  const L = st.mine.filter((x) => x.terms);
+  return '<main class="main"><div class="hd"><h1>規約の写し</h1></div>' + (L.length ? '<table class="tbl"><thead><tr><th class="c-nm">素材サイト</th><th class="c-t">最後の写し</th><th class="c-op"></th></tr></thead><tbody>' + L.map((x) => '<tr data-a="termsGo" data-v="' + h(x.id) + '"><td class="c-nm">' + fv(x) + '<span class="nmw"><b>' + h(x.name) + '</b><span class="mu">' + h(hostOf(x.terms)) + '</span></span></td><td class="c-t">' + termsCellOf("me", x) + '</td><td class="c-op">' + btn("termsGo", x.id, "開く", "sm") + "</td></tr>").join("") + "</tbody></table>" : '<div class="empty">規約のページを登録したサイトはありません</div>') + "</main>";
+}
+function kvRow(k, v) {
+  return '<div class="kvg"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>";
+}
+function termsCellOf(sc, s) {
+  const l = (st.latest[sc] || {})[s.id];
+  if (st.chg[tkey(sc, s.id)]) return '<span class="tag warn">規約が変わりました</span>';
+  return l ? '<span class="mu">' + fmtDay(l.at) + "</span>" : '<span class="mu">なし</span>';
+}
+function matPanel() {
+  const x = mats().find((m) => m.key === st.msel);
+  if (!x) return "";
+  const stt = matState(x), s = x.site, l = x.ctx.tat ? x.ctx.tat : 0, chg = x.ctx.scope && x.ctx.site && st.chg[tkey(x.ctx.scope, x.ctx.site)];
+  const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + v + "</span>" : "";
+  const star = !!x.meta.star, au = x.kind === "音声" && DESK;
+  const dups = x.dup > 1 ? mats().filter((m) => m !== x && dupKey(m.name, m.size) === dupKey(x.name, x.size)) : [];
+  const teams = st.projects.filter((p) => canEditScope(p.id)), inT = allowIn(x);
+  const allowRows = teams.length ? '<div class="fld"><span class="k mu">チームで使ってよい素材</span>' + teams.map((p) => '<label class="ck"><input type="checkbox" data-ch="mallow" value="' + h(p.id) + '"' + (inT.includes(p) ? " checked" : "") + "> " + h(p.name || "無題のプロジェクト") + "</label>").join("") + "</div>" : inT.length ? kvRow("チームで許可", h(inT.map((p) => p.name).join("・"))) : "";
+  return '<aside class="rp" aria-label="素材の情報"><div class="rph">' + ib("msel", "", "back", "戻る", "only-s") + '<b>素材の情報</b><span class="grow"></span><button class="ib sb' + (star ? " on" : "") + '" data-a="matStar" data-v="' + h(x.key) + '" title="スター" aria-label="スター" aria-pressed="' + star + '">' + svg("star") + "</button>" + ib("msel", "", "x", "閉じる", "hide-s") + '</div><div class="rpb">' + (au ? '<div class="mprev k-' + catOf(x) + ' au"><canvas class="wf big" width="520" height="80" data-wf="' + h(x.path) + '" data-sz="' + (x.size || 0) + '"></canvas><button class="pl" data-a="matPlay" data-v="' + h(x.key) + '" title="再生" aria-label="再生">' + svg("play") + "</button></div>" : '<div class="mprev k-' + catOf(x) + '">' + svg(catOf(x) === "visual" ? "image" : catOf(x) === "se" ? "bell" : "note") + "<span>" + h(EXT(x.name)) + "</span></div>") + '<div><div class="mnm">' + h(x.name) + '</div><div class="mu">' + h([x.kind, fmtSize(x.size)].filter(Boolean).join("・")) + '</div></div><div class="kvg">' + kv("素材の元", x.ctx.name ? h(x.ctx.name) : '<span class="t-wn">未設定</span>') + kv("ページ", x.page ? '<span class="lnk" title="' + h(x.page) + '">' + h(x.page.replace(/^https?:\/\//, "")) + "</span>" : "") + kv("クレジット", h(x.ctx.credit || s && s.credit || "")) + kv("規約の写し", (l ? h(fmtDay(l)) : "—") + (chg ? '・<span class="t-wn">変更あり</span>' : "")) + kv("保存先", h(x.where.filter(Boolean).join("・"))) + kv("状態", '<span class="st st-' + stt[0] + '">' + h(stt[1]) + "</span>") + (x.old ? kv("規約", '<span class="t-wn">写しが 90 日より前</span>') : "") + (dups.length ? kv("重複", h(dups.map((m) => m.name + "（" + m.where.filter(Boolean).join("・") + "）").join("、"))) : "") + '</div><div class="fld"><label class="k mu" for="mtg">タグ</label><input id="mtg" class="pin" data-ch="mtags" value="' + h((x.meta.tags || []).join("、")) + '"></div><div class="fld"><label class="k mu" for="mcl">コレクション</label><input id="mcl" class="pin" data-ch="mcol" list="mcols" value="' + h(x.meta.col || "") + '"><datalist id="mcols">' + cols().map((c) => '<option value="' + h(c[0]) + '">').join("") + '</datalist></div><div class="fld"><label class="k mu" for="mex">利用の期限</label><input id="mex" class="pin" type="date" data-ch="mexp" value="' + h(x.meta.exp || "") + '"></div>' + allowRows + '<button class="btn pri wide" data-a="matSend" data-v="' + h(x.key) + '">' + svg("send") + 'Matsuko Editor に送る</button><div class="row">' + btn("matOpen", x.key, "開く") + btn("matShow", x.key, "フォルダーで表示") + (s && s.terms ? btn("termsGo", s.id, "規約を見る") : "") + "</div></div></aside>";
+}
 function table() {
-  const L = filterSites(list(), st.kind, st.q), team = st.view !== "mine", ed = canEdit();
+  const L = filterSites(list(), st.kind, st.q), team = isProj(st.view), ed = canEdit();
   if (!list().length) return '<div class="empty"><b>素材サイトがありません</b>' + (ed ? '<div class="row">' + btn("rec", null, "おすすめから追加") + btn("add", null, svg("plus") + "サイトを追加", "pri") + "</div>" : "") + "</div>";
   if (!L.length) return '<div class="empty">該当するサイトはありません</div>';
   return '<table class="tbl"><thead><tr><th class="c-nm">名前</th><th class="c-k">種類</th>' + (logged() ? '<th class="c-t">規約の写し</th>' : "") + (team ? '<th class="c-by">追加した人</th>' : "") + '<th class="c-op"></th></tr></thead><tbody>' + L.map((s) => '<tr class="' + (st.sel === s.id ? "sel" : "") + '" data-a="sel" data-v="' + h(s.id) + '"><td class="c-nm">' + fv(s) + '<span class="nmw"><b>' + h(s.name) + '</b><span class="mu">' + h(hostOf(s.url)) + '</span></span></td><td class="c-k">' + s.kinds.map((k) => '<span class="tag">' + kindLabel(k) + "</span>").join("") + "</td>" + (logged() ? '<td class="c-t">' + termsCell(s) + "</td>" : "") + (team ? '<td class="c-by">' + h(s.byName || "") + "</td>" : "") + '<td class="c-op">' + openLink(s.url, "開く", "", s.id) + "</td></tr>").join("") + "</tbody></table>";
 }
 function main() {
   const p = proj(), ed = canEdit();
-  const title = st.view === "mine" ? "素材サイト" : p && p.name || "プロジェクト";
+  const title = !p ? "登録したサイト" : p.name || "プロジェクト";
   const flt = '<div class="flt" role="group" aria-label="種類で絞り込む">' + [{ id: "all", label: "すべて" }].concat(KINDS).map((k) => '<button class="fl' + (st.kind === k.id ? " on" : "") + '" data-a="kind" data-v="' + k.id + '">' + k.label + "</button>").join("") + '<span class="grow"></span><label class="srch">' + svg("srch") + '<input data-in="q" type="search" placeholder="検索" aria-label="検索" value="' + h(st.q) + '"></label></div>';
   const web = DESK ? "" : '<div class="wsrch">' + searchBox("wq", "Web を検索、またはアドレスを入力") + "</div>";
-  return '<main class="main">' + web + '<div class="hd"><h1>' + h(title) + "</h1>" + (st.view !== "mine" ? '<span class="mu">プロジェクトの素材サイト</span>' : "") + '<span class="grow"></span>' + (ed ? btn("rec", null, "おすすめから追加", "hide-s") + btn("add", null, svg("plus") + "<span>サイトを追加</span>", "pri") : "") + "</div>" + flt + (st.err ? '<p class="er">' + h(st.err) + "</p>" : "") + (st.loading ? '<div class="empty">読み込んでいます…</div>' : table()) + "</main>";
+  return '<main class="main">' + web + '<div class="hd"><h1>' + h(title) + "</h1>" + (p ? '<span class="mu">プロジェクトの素材サイト</span>' : "") + '<span class="grow"></span>' + (ed ? btn("rec", null, "おすすめから追加", "hide-s") + btn("add", null, svg("plus") + "<span>サイトを追加</span>", "pri") : "") + "</div>" + flt + (st.err ? '<p class="er">' + h(st.err) + "</p>" : "") + (st.loading ? '<div class="empty">読み込んでいます…</div>' : table()) + (p ? allowView(p, ed) : "") + "</main>";
+}
+function allowView(p, ed) {
+  const L = (st.allow[p.id] || []).slice().sort((a, b) => b.at - a.at);
+  return '<section class="sec" style="margin-top:28px"><div class="sh"><h2>使ってよい素材</h2><span class="mu">' + L.length + " 件</span></div>" + (L.length ? '<table class="tbl"><thead><tr><th class="c-nm">名前</th><th class="c-by">素材の元</th><th class="c-by hide-s">許可した人</th><th class="c-t">日付</th>' + (ed ? '<th class="c-op"></th>' : "") + "</tr></thead><tbody>" + L.map((a) => '<tr><td class="c-nm"><span class="nmw"><b>' + h(a.name) + '</b><span class="mu">' + h(fmtSize(a.size)) + '</span></span></td><td class="c-by">' + h(a.siteName || "—") + '</td><td class="c-by hide-s">' + h(a.by) + '</td><td class="c-t mu">' + h(fmtDay(a.at)) + "</td>" + (ed ? '<td class="c-op">' + ib("allowDel", a.id, "x", "許可を解除") + "</td>" : "") + "</tr>").join("") + "</tbody></table>" : '<div class="empty" style="padding:20px">なし</div>') + "</section>";
 }
 function panel() {
   const s = list().find((x) => x.id === st.sel);
@@ -827,9 +1194,12 @@ function dlg() {
     const s = list().find((x) => x.id === st.sel);
     return sheet(
       "サイトを削除",
-      "<p>「" + h(s ? s.name : "") + "」を" + (st.view === "mine" ? "自分の一覧" : "プロジェクトの一覧") + "から削除します。</p>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
+      "<p>「" + h(s ? s.name : "") + "」を" + (!isProj(st.view) ? "自分の一覧" : "プロジェクトの一覧") + "から削除します。</p>" + (st.err ? '<p class="er">' + h(st.err) + "</p>" : ""),
       btn("close", null, "キャンセル") + '<button class="btn dngp" data-a="delOk"' + (st.busy ? " disabled" : "") + ">削除する</button>"
     );
+  }
+  if (st.dlg === "destTeam") {
+    return sheet("チームの共有フォルダー", '<ul class="cps">' + st.projects.map((p) => '<li><span class="grow"><b>' + h(p.name) + "</b></span>" + btn("destTeamPick", p.id, "フォルダーを選ぶ…", "sm") + "</li>").join("") + "</ul>", btn("close", null, "キャンセル"));
   }
   if (st.dlg === "menu") {
     const t = me(), a = st.acct || {};
@@ -838,17 +1208,20 @@ function dlg() {
   return "";
 }
 function draw() {
-  const a = document.activeElement, keep = a && a.dataset && a.dataset.in === "q" ? a.selectionStart : null;
+  const a = document.activeElement, kin = a && a.dataset && a.dataset.in, keep = kin === "q" || kin === "tq" ? a.selectionStart : null;
   const t = st.tabsList.find((x) => x.id === st.tab);
   if (!t) st.tab = "home";
-  const home = () => '<div class="body' + (st.sel && st.view !== "dl" ? " has-sel" : "") + '">' + nav() + (st.view === "dl" ? dlView() : main() + panel()) + "</div>";
+  const v = st.view, isMat = v.startsWith("m:") || v.startsWith("dest:") || v === "star" || v.startsWith("col:");
+  const center = v === "dl" ? dlView() : v === "home" ? homeView() + matPanel() : isMat ? matView() + matPanel() : v === "terms" ? termsView() : main() + panel();
+  const has = (v === "home" || isMat) && st.msel || st.sel && (v === "mine" || isProj(v));
+  const home = () => '<div class="body' + (has ? " has-sel" : "") + '">' + nav() + center + "</div>";
   document.getElementById("app").innerHTML = tabs() + (t ? '<div class="body">' + (t.web ? webView(t) : compareView(t)) + "</div>" : home()) + dlg();
   if (DESK) {
     if (window.MTB) window.MTB.init(document.getElementById("bar"));
     place();
   }
   if (keep != null) {
-    const q = document.querySelector('[data-in="q"]');
+    const q = document.querySelector('[data-in="' + kin + '"]');
     if (q) {
       q.focus();
       q.setSelectionRange(keep, keep);
@@ -856,6 +1229,7 @@ function draw() {
   }
   const f = document.querySelector(".sheet input:not([type=checkbox]),.sheet button.pri:not([disabled])");
   if (f && st.dlg && st.dlg !== "menu" && !document.querySelector(".sheet :focus")) f.focus();
+  wfFill();
 }
 function engine() {
   const id = ls("ymb.engine");
@@ -923,6 +1297,16 @@ async function loadDls() {
     }
   }
 }
+async function loadLib() {
+  if (DESK) {
+    try {
+      const j = await call("mb_library");
+      st.lib = j.items || [];
+    } catch (e) {
+      st.lib = [];
+    }
+  }
+}
 async function loadConf() {
   if (DESK) {
     try {
@@ -982,19 +1366,55 @@ function webView(t) {
   const bar = '<div class="wbar">' + ib("go", "back", "back", "戻る") + ib("go", "forward", "fwd", "進む") + (t.loading ? ib("go", "stop", "x", "止める") : ib("go", "reload", "reload", "再読み込み")) + '<form id="af" class="addr"><input data-in="addr" value="' + h(t.url) + '" placeholder="アドレス" aria-label="アドレス" spellcheck="false" autocomplete="off"></form>' + (canTerms ? btn("webTerms", t.id, st.saving === t.id ? "保存しています…" : "規約を保存", "sm") : "") + ib("pane", null, "pane", st.pane ? "パネルを閉じる" : "パネルを開く", st.pane ? "on" : "") + "</div>";
   return '<main class="web">' + bar + '<div class="wvw">' + (t.url ? '<div class="wv" id="wv"></div>' : startPage()) + (st.pane && t.url ? webPane(t, s) : "") + "</div></main>";
 }
+const CLOUD_NAMES = { onedrive: "OneDrive", gdrive: "Google ドライブ", icloud: "iCloud Drive", dropbox: "Dropbox" };
+function destRows() {
+  const D = st.conf.dests || [], F = st.conf.found || [];
+  const rows = F.map((f) => {
+    const d = D.find((x) => x.path === f.path);
+    return { key: "f:" + f.path, d, name: f.name || CLOUD_NAMES[f.service] || f.service, path: f.path, kind: f.service, found: true };
+  });
+  D.forEach((d) => {
+    if (!F.some((f) => f.path === d.path)) rows.push({ key: "d:" + d.id, d, name: d.name, path: d.path, kind: d.kind, found: false });
+  });
+  return rows;
+}
+function copyTags(r) {
+  return (r.copies || []).map((c) => {
+    const cls = c.state === "fail" ? "tag warn" : c.state === "doing" ? "tag" : "tag ok";
+    return '<span class="' + cls + '" title="' + h(c.path || c.name) + '">' + h(c.name) + (c.state === "doing" ? "：保存中" : c.state === "fail" ? "：失敗" : "") + "</span>";
+  }).join("") + ((r.copies || []).some((c) => c.state === "fail") ? ib("copyRetry", r.id, "reload", "もう一度保存") : "");
+}
+function destList(short) {
+  const R = destRows();
+  const li = R.map((x) => {
+    const on = !!(x.d && x.d.on);
+    return '<li><label class="dck"><input type="checkbox" data-in="dest" value="' + h(x.key) + '"' + (on ? " checked" : "") + '><span class="dnm"><b>' + h(x.name) + "</b>" + (short ? "" : '<span class="mu">' + h(x.d && x.kind !== "team" && x.kind !== "folder" ? x.path + (x.path.includes("\\") ? "\\" : "/") + "Yahibo Media" : x.path) + "</span>") + "</span></label>" + (!x.found && x.d ? ib("destDel", x.d.id, "x", "保存先を削除") : "") + "</li>";
+  }).join("");
+  return '<ul class="cps dests">' + (li || '<li class="mu">同期フォルダーは見つかりませんでした</li>') + "</ul>" + (short ? "" : '<div class="row">' + btn("destAdd", null, "フォルダーを追加…", "sm") + (st.projects.length ? btn("destTeam", null, "チームの共有フォルダー…", "sm") : "") + "</div>");
+}
+async function saveDests(L) {
+  try {
+    st.conf = await call("mb_set_dests", { dests: L });
+  } catch (e) {
+    toast(String(e));
+  }
+  draw();
+}
 function dlRow(r, short) {
   const c = r.ctx || {}, stt = r.state === "doing" ? '<span class="mu">ダウンロード中…</span>' : r.state === "fail" ? '<span class="tag warn">失敗</span>' : '<span class="mu">' + fmtSize(r.size) + "</span>";
   const ops = (r.state === "done" ? ib("dlOpen", r.id, "play", "開く") : "") + ib("dlShow", r.id, "folder", "フォルダーで表示") + (short ? "" : ib("dlForget", r.id, "x", "記録を削除"));
-  return short ? '<li><span class="grow"><b>' + h(r.name) + "</b>" + stt + "</span>" + ops + "</li>" : '<tr><td class="c-nm"><span class="nmw"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf(r.page || r.url)) + '</span></span></td><td class="c-by">' + h(c.name || "") + '</td><td class="c-by">' + fmtAt(r.at) + '</td><td class="c-t">' + stt + '</td><td class="c-op"><span class="ops">' + ops + "</span></td></tr>";
+  if (short) return '<li><span class="grow"><b>' + h(r.name) + "</b>" + stt + (r.copies && r.copies.length ? '<span class="cpt">' + copyTags(r) + "</span>" : "") + "</span>" + ops + "</li>";
+  return '<tr><td class="c-nm"><span class="nmw"><b>' + h(r.name) + '</b><span class="mu">' + h(hostOf(r.page || r.url)) + '</span></span></td><td class="c-by">' + h(c.name || "") + '</td><td class="c-by">' + fmtAt(r.at) + '</td><td class="c-t">' + stt + '</td><td class="c-cp"><span class="cpt">' + copyTags(r) + '</span></td><td class="c-op"><span class="ops">' + ops + "</span></td></tr>";
 }
 function webPane(t, s) {
   const L = st.dls.filter((r) => r.ctx && s ? r.ctx.site === s.id && r.ctx.scope === t.scope : false).slice(0, 12);
-  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L.length ? '<ul class="cps dls">' + L.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + '</div><div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + "</div></div></div></aside>";
+  return '<aside class="rp wp" aria-label="サイトの情報"><div class="rpb">' + (s ? '<div class="fld"><label>素材サイト</label><div class="val"><b>' + h(s.name) + "</b></div></div>" + (s.credit ? '<div class="fld"><label>クレジットの書き方</label><div class="val">' + h(s.credit) + "</div></div>" : "") + (s.terms ? '<div class="fld"><label>利用規約</label><div class="row">' + btn("webGo", s.terms, "規約のページ", "sm") + "</div></div>" : "") : '<div class="mu">' + h(hostOf(t.url)) + "</div>") + '<div class="fld"><label>ダウンロード</label>' + (L.length ? '<ul class="cps dls">' + L.map((r) => dlRow(r, true)).join("") + "</ul>" : '<div class="mu">なし</div>') + '</div><div class="fld"><label>保存の場所</label><div class="val mu">' + h(st.conf.dir) + '</div></div><div class="fld"><label>ほかの保存先にも保存</label>' + destList(true) + "</div></div></aside>";
 }
 function dlView() {
-  const dir = '<div class="flt"><span class="mu">保存の場所：</span><span class="val">' + h(st.conf.dir) + '</span><span class="grow"></span>' + btn("dirOpen", null, "フォルダーを開く", "sm") + btn("dirPick", null, "変更…", "sm") + (st.conf.dir && st.conf.def && st.conf.dir !== st.conf.def ? btn("dirReset", null, "初期に戻す", "sm") : "") + "</div>";
-  const body = st.dls.length ? '<table class="tbl"><thead><tr><th class="c-nm">ファイル</th><th class="c-by">素材サイト</th><th class="c-by">日時</th><th class="c-t"></th><th class="c-op"></th></tr></thead><tbody>' + st.dls.map((r) => dlRow(r, false)).join("") + "</tbody></table>" : '<div class="empty">ダウンロードはありません</div>';
-  return '<main class="main"><div class="hd"><h1>ダウンロード</h1></div>' + dir + body + "</main>";
+  const dir = '<div class="flt"><span class="mu">保存の場所：</span><span class="val">' + h(st.conf.dir) + '</span><span class="grow"></span>' + btn("dirOpen", null, "フォルダーを開く", "sm") + btn("dirPick", null, "変更…", "sm") + (st.conf.dir && st.conf.def && st.conf.dir !== st.conf.def ? btn("dirReset", null, "初期に戻す", "sm") : "") + '</div><div class="flt"><label class="ck"><input type="checkbox" data-ch="rename"' + (st.conf.rename ? " checked" : "") + "> 名前をそろえる（サイト名_素材名_日付）</label></div>";
+  const body = st.dls.length ? '<table class="tbl"><thead><tr><th class="c-nm">ファイル</th><th class="c-by">素材サイト</th><th class="c-by">日時</th><th class="c-t"></th><th class="c-cp">ほかの保存先</th><th class="c-op"></th></tr></thead><tbody>' + st.dls.map((r) => dlRow(r, false)).join("") + "</tbody></table>" : '<div class="empty">ダウンロードはありません</div>';
+  const ds = '<div class="dsec"><h2>ほかの保存先にも保存</h2>' + destList(false) + "</div>";
+  return '<main class="main"><div class="hd"><h1>ダウンロード</h1></div>' + dir + ds + body + "</main>";
 }
 async function capture(t) {
   const s = siteIn(t.scope, t.site);
@@ -1100,6 +1520,66 @@ function DESK_ACT() {
       st.conf = await call("mb_set_dir", { dir: "" });
       draw();
     },
+    destAdd: async () => {
+      const p = await call("sys_pick_folder", { title: "ほかの保存先" });
+      if (!p) return;
+      const L = (st.conf.dests || []).slice();
+      if (L.some((d) => d.path === p)) return toast("もう追加してあります");
+      L.push({ id: "f" + newId(), name: String(p).split(/[\\/]/).filter(Boolean).pop() || p, path: p, kind: "folder", pid: "", on: true });
+      saveDests(L);
+    },
+    destTeam: () => {
+      st.dlg = "destTeam";
+      draw();
+    },
+    destTeamPick: async (v) => {
+      const pr = st.projects.find((x) => x.id === v);
+      if (!pr) return;
+      st.dlg = "";
+      draw();
+      const p = await call("sys_pick_folder", { title: "チームの共有フォルダー：" + pr.name });
+      if (!p) return;
+      const L = (st.conf.dests || []).slice();
+      if (L.some((d) => d.path === p)) return toast("もう追加してあります");
+      L.push({ id: "t" + newId(), name: "チーム：" + pr.name, path: p, kind: "team", pid: pr.id, on: true });
+      saveDests(L);
+    },
+    destDel: (v) => saveDests((st.conf.dests || []).filter((d) => d.id !== v)),
+    copyRetry: (v) => call("mb_copy_retry", { id: v }).catch((e) => toast(String(e))),
+    matSend: async (v) => {
+      const x = mats().find((m) => m.key === v);
+      if (!x) return;
+      try {
+        await call("mb_send", { item: { id: x.rec ? x.rec.id : x.key, name: x.name, path: x.path, url: x.url, page: x.page, at: x.at, size: x.size, ctx: x.ctx } });
+        await call("app_open", { name: "editor" });
+        toast("Matsuko Editor に送りました");
+      } catch (e) {
+        toast(String(e));
+      }
+    },
+    matOpen: (v) => {
+      const x = mats().find((m) => m.key === v);
+      if (x) call("mb_open_path", { path: x.path, reveal: false }).catch((e) => toast(String(e)));
+    },
+    matShow: (v) => {
+      const x = mats().find((m) => m.key === v);
+      if (x) call("mb_open_path", { path: x.path, reveal: true }).catch((e) => toast(String(e)));
+    },
+    matStar: (v) => {
+      const x = mats().find((m) => m.key === v);
+      if (!x) return;
+      setMeta(x.path, { star: !x.meta.star });
+      draw();
+    },
+    matPlay: (v) => {
+      const x = mats().find((m) => m.key === v);
+      if (x) playPath(x.path, true);
+    },
+    libReload: async () => {
+      await Promise.all([loadDls(), loadLib()]);
+      draw();
+      toast("読み込み直しました");
+    },
     tileGo: (v, e) => {
       const el = e && e.target.closest("[data-a]"), sc = el && el.dataset.scope || "me", s = siteIn(sc, v), t = cur();
       if (!s || !t) return;
@@ -1150,7 +1630,9 @@ function deskStart() {
     st.tabsList.forEach((t) => {
       if (t.web && t.loading && t.url && sameUrl(t.url, r.url)) t.loading = false;
     });
-    if (r.state === "done") toast("ダウンロードしました：" + r.name);
+    const o = r.state === "done" ? sameAs(r, st.dls.filter((x) => x.state === "done" && x.id !== r.id)) : null;
+    if (o) toast("同じ素材をもう持っています：" + o.name);
+    else if (r.state === "done") toast("ダウンロードしました：" + r.name);
     else if (r.state === "fail") toast("ダウンロードできませんでした：" + r.name);
     redraw();
   });
@@ -1185,13 +1667,20 @@ const ACT = {
   view: async (v) => {
     st.view = v;
     st.sel = "";
+    st.msel = "";
     st.err = "";
-    if (v === "dl") {
-      await loadDls();
+    if (v === "dl" || v === "home" || v.startsWith("m:") || v.startsWith("dest:") || v === "star" || v.startsWith("col:")) {
+      if (DESK) {
+        await Promise.all([loadDls(), loadLib()]);
+      }
       draw();
       return;
     }
-    if (v !== "mine" && !st.team[v]) {
+    if (v === "terms" || v === "mine") {
+      draw();
+      return;
+    }
+    if (!st.team[v] || !st.latest[v]) {
       st.loading = true;
       draw();
       try {
@@ -1207,6 +1696,26 @@ const ACT = {
   kind: (v) => {
     st.kind = v;
     draw();
+  },
+  msel: (v) => {
+    st.msel = v || "";
+    draw();
+  },
+  allowDel: async (v) => {
+    const pid = st.view;
+    try {
+      await api("p/" + encodeURIComponent(pid) + "/write", { op: "delete", path: "media/allow/" + v });
+      st.allow[pid] = (st.allow[pid] || []).filter((a) => a.id !== v);
+      toast("チームの許可を解除しました");
+    } catch (e) {
+      toast(e.message || String(e));
+    }
+    draw();
+  },
+  termsGo: (v) => {
+    st.view = "mine";
+    st.msel = "";
+    ACT.sel(v);
   },
   engine: (v) => {
     ls("ymb.engine", v);
@@ -1352,8 +1861,11 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   const el = e.target, k = el.dataset && el.dataset.in;
-  if (k === "q") {
+  if (k === "q" || k === "tq") {
     st.q = el.value;
+    if (k === "tq" && DESK && st.tab !== "home") st.tab = "home";
+    if (k === "tq" && !DESK && st.view === "home") st.view = "mine";
+    else if (k === "tq" && st.view !== "home" && !st.view.startsWith("m:") && !st.view.startsWith("dest:") && st.view !== "star" && !st.view.startsWith("col:") && st.view !== "mine" && !isProj(st.view)) st.view = DESK ? "m:all" : "mine";
     draw();
   } else if (k === "f") st.form[el.name] = el.value;
   else if (k === "fk") {
@@ -1366,8 +1878,189 @@ document.addEventListener("input", (e) => {
   } else if (k === "fold") {
     st.fold = el.checked;
     draw();
-  }
+  } else if (k === "dest") destToggle(el.value, el.checked);
 });
+document.addEventListener("change", (e) => {
+  const el = e.target, k = el.dataset && el.dataset.ch;
+  if (!k) return;
+  const x = mats().find((m) => m.key === st.msel);
+  if (k === "rename") {
+    call("mb_set_rename", { on: el.checked, tz: -(/* @__PURE__ */ new Date()).getTimezoneOffset() }).then((c) => {
+      st.conf = c;
+      draw();
+    }, (er) => toast(String(er)));
+    return;
+  }
+  if (!x) return;
+  if (k === "mtags") setMeta(x.path, { tags: parseTags(el.value) });
+  else if (k === "mcol") setMeta(x.path, { col: el.value.trim().slice(0, 40) });
+  else if (k === "mexp") setMeta(x.path, { exp: el.value });
+  else if (k === "mallow") {
+    allowSet(el.value, x, el.checked);
+    return;
+  }
+  draw();
+});
+async function allowSet(pid, x, on) {
+  const id = hashKey(dupKey(x.name, x.size)), path = "media/allow/" + id;
+  try {
+    if (on) {
+      const d = { name: x.name, size: x.size || 0, site: x.ctx.site || "", siteName: x.ctx.name || "", by: st.acct && st.acct.name || me() && me().name || "", at: Date.now() };
+      await api("p/" + encodeURIComponent(pid) + "/write", { op: "set", path, data: d });
+      st.allow[pid] = (st.allow[pid] || []).filter((a) => a.id !== id).concat([Object.assign({ id }, d)]);
+      toast("チームで使ってよい素材にしました");
+    } else {
+      await api("p/" + encodeURIComponent(pid) + "/write", { op: "delete", path });
+      st.allow[pid] = (st.allow[pid] || []).filter((a) => a.id !== id);
+      toast("チームの許可を解除しました");
+    }
+  } catch (er) {
+    toast(er.message || String(er));
+  }
+  draw();
+}
+const OK = /* @__PURE__ */ new Set();
+async function srcOf(path) {
+  if (!OK.has(path)) {
+    await call("mb_listen", { path });
+    OK.add(path);
+  }
+  return convertFileSrc(path);
+}
+let AU = null, hoverT = 0;
+async function playPath(path, toggle) {
+  try {
+    if (AU && AU.dataset.p === path && toggle && !AU.paused) {
+      AU.pause();
+      return;
+    }
+    const u = await srcOf(path);
+    if (!AU) {
+      AU = new Audio();
+      AU.volume = 0.8;
+    }
+    if (AU.dataset.p !== path) {
+      AU.src = u;
+      AU.dataset.p = path;
+    }
+    AU.currentTime = 0;
+    await AU.play();
+  } catch (e) {
+    if (toggle) toast("再生できませんでした");
+  }
+}
+function stopPlay() {
+  clearTimeout(hoverT);
+  if (AU) AU.pause();
+}
+document.addEventListener("mouseover", (e) => {
+  const tr = e.target.closest && e.target.closest("tr[data-au]");
+  if (!tr || tr.contains(e.relatedTarget)) return;
+  clearTimeout(hoverT);
+  hoverT = setTimeout(() => playPath(tr.dataset.au, false), 350);
+});
+document.addEventListener("mouseout", (e) => {
+  const tr = e.target.closest && e.target.closest("tr[data-au]");
+  if (tr && !tr.contains(e.relatedTarget)) stopPlay();
+});
+const WF = /* @__PURE__ */ new Map(), WQ = [];
+let wfBusy = false, ACX = null;
+function paintWf(c, pk) {
+  const g = c.getContext("2d");
+  if (!g) return;
+  const W = c.width, H = c.height, n = pk.length, bw = W / n, col = getComputedStyle(c).color || "#888";
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = col;
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(1, pk[i] * H);
+    g.fillRect(i * bw + bw * 0.15, (H - v) / 2, Math.max(1, bw * 0.7), v);
+  }
+}
+function wfFill() {
+  if (!DESK) return;
+  document.querySelectorAll("canvas[data-wf]").forEach((c) => {
+    const p = c.dataset.wf, pk = WF.get(p);
+    if (pk) {
+      if (pk.length) paintWf(c, pk);
+      return;
+    }
+    if (+c.dataset.sz > 40 * 1048576) {
+      WF.set(p, []);
+      return;
+    }
+    if (!WQ.includes(p)) WQ.push(p);
+  });
+  wfNext();
+}
+async function wfNext() {
+  if (wfBusy || !WQ.length) return;
+  wfBusy = true;
+  const p = WQ.shift();
+  try {
+    const u = await srcOf(p), b = await (await fetch(u)).arrayBuffer();
+    ACX = ACX || new (window.AudioContext || window.webkitAudioContext)();
+    const a = await ACX.decodeAudioData(b), d = a.getChannelData(0), n = 48, step = Math.max(1, Math.floor(d.length / n)), pk = [];
+    let mx = 0;
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (let j = i * step, e = Math.min(d.length, j + step); j < e; j += 8) {
+        const v = Math.abs(d[j]);
+        if (v > m) m = v;
+      }
+      pk.push(m);
+      if (m > mx) mx = m;
+    }
+    WF.set(p, pk.map((v) => mx ? v / mx : 0));
+  } catch (e) {
+    WF.set(p, []);
+  }
+  wfBusy = false;
+  document.querySelectorAll("canvas[data-wf]").forEach((c) => {
+    const pk = WF.get(c.dataset.wf);
+    if (pk && pk.length) paintWf(c, pk);
+  });
+  if (WQ.length) setTimeout(wfNext, 30);
+}
+const FIND_CAT = { music: "m:music", se: "m:se", image: "m:visual", video: "m:visual" };
+const FIND_WORD = { music: "フリー BGM", se: "フリー 効果音", image: "フリー素材 画像", video: "フリー素材 動画" };
+function applyFind(q) {
+  if (!q || typeof q !== "object") return;
+  const kind = String(q.kind || ""), s = q.site ? siteIn(q.sc || "me", String(q.site)) : null;
+  st.q = String(q.q || "").slice(0, 60);
+  if (DESK) {
+    st.view = FIND_CAT[kind] || "m:all";
+    st.msel = "";
+    if (s && s.url) openWeb(s.url, q.sc || "me", s.id);
+    else openWeb(toUrl(((q.q || "") + " " + (FIND_WORD[kind] || "フリー素材")).trim()), "me", "");
+  } else {
+    st.view = "mine";
+    st.kind = KINDS.some((k) => k.id === kind) ? kind : "all";
+    if (s) {
+      st.sel = s.id;
+      st.q = "";
+    }
+  }
+  draw();
+}
+async function takeFind() {
+  if (!DESK) return;
+  try {
+    applyFind(await call("mb_take_find"));
+  } catch (e) {
+  }
+}
+function destToggle(key, on) {
+  const L = (st.conf.dests || []).map((d) => Object.assign({}, d));
+  if (key.startsWith("d:")) {
+    const d = L.find((x) => x.id === key.slice(2));
+    if (d) d.on = on;
+  } else {
+    const path = key.slice(2), f = (st.conf.found || []).find((x) => x.path === path), d = L.find((x) => x.path === path);
+    if (d) d.on = on;
+    else if (f) L.push({ id: "c" + newId(), name: f.name || CLOUD_NAMES[f.service] || f.service, path: f.path, kind: f.service, pid: "", on });
+  }
+  saveDests(L);
+}
 document.addEventListener("submit", (e) => {
   if (e.target.id === "sf") {
     e.preventDefault();
@@ -1387,10 +2080,14 @@ document.addEventListener("keydown", (e) => {
   deskStart();
   draw();
   try {
-    await Promise.all([loadMine(), loadProjects(), loadAcct(), loadLatest("me"), loadDls(), loadConf()]);
+    await Promise.all([loadMine(), loadProjects(), loadAcct(), loadLatest("me"), loadDls(), loadConf(), loadLib()]);
   } catch (e) {
     st.err = e.message;
   }
+  await Promise.all(st.projects.map((p) => loadTeam(p.id).catch(() => {
+  })));
+  if (DESK && st.conf.rename) call("mb_set_rename", { on: true, tz: -(/* @__PURE__ */ new Date()).getTimezoneOffset() }).catch(() => {
+  });
   st.loading = false;
   if (!st.mine.length && !ls("ymb.seen")) {
     ls("ymb.seen", "1");
@@ -1398,6 +2095,24 @@ document.addEventListener("keydown", (e) => {
     st.dlg = "rec";
   }
   draw();
+  const cmp = new URLSearchParams(location.search).get("cmp");
+  if (cmp && logged()) {
+    const [sc, site, a, b] = cmp.split("~");
+    if (sc && site && b) {
+      history.replaceState(null, "", location.pathname);
+      openCompare(sc, site, a || "", b);
+    }
+  }
+  const fd = new URLSearchParams(location.search).get("find");
+  if (fd) {
+    history.replaceState(null, "", location.pathname);
+    try {
+      applyFind(JSON.parse(fd));
+    } catch (e) {
+    }
+  }
+  await takeFind();
+  if (DESK) window.addEventListener("focus", takeFind);
 })();
 </script>
 </body>
