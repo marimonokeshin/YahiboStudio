@@ -43,6 +43,9 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS desks (h TEXT PRIMARY KEY, pid TEXT NOT NULL, prov TEXT, exp INTEGER NOT NULL)',
   // Yahibo Media Browser：自分の素材サイトの一覧（MatsukoEditor の docs/media-browser-plan.md）。data：サイトの情報の JSON（小さい）
   'CREATE TABLE IF NOT EXISTS media_sites (pid TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (pid, id))',
+  // Media Browser の規約の写し（scope は u/<アカウント> か p/<プロジェクト>。文は同じなら保存しない）
+  'CREATE TABLE IF NOT EXISTS media_terms (scope TEXT NOT NULL, site TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, url TEXT NOT NULL, hash TEXT NOT NULL, len INTEGER NOT NULL, text TEXT NOT NULL, by TEXT, PRIMARY KEY (scope, site, id))',
+  'CREATE INDEX IF NOT EXISTS media_terms_at ON media_terms (scope, site, at)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -472,6 +475,132 @@ async function mediaSites(req, db, pid, act) {
   return json({ ok: true, at });
 }
 
+// ---- 規約の写し ----
+const TERMS_MAX_BYTES = 2 * 1024 * 1024, TERMS_MAX_TEXT = 200000, TERMS_PER_SITE = 100;
+/** 写しの持ち主：自分（me）か、メンバーであるプロジェクト。書けるのは、自分と、プロジェクトの管理者・企画担当 */
+async function termsScope(db, pid, sc, write) {
+  if (sc === 'me') return { scope: 'u/' + pid };
+  if (!isId(sc)) return { err: json({ error: '形が違います' }, 400) };
+  const me = await getDoc(db, 'p/' + sc + '/members/' + pid);
+  if (!me) return { err: json({ error: 'このプロジェクトのメンバーではありません' }, 403) };
+  if (write && !has(me, ADMIN) && !has(me, '企画担当')) return { err: json({ error: 'この操作の権限がありません' }, 403) };
+  return { scope: 'p/' + sc };
+}
+/** 取りに行ってよいアドレスか（https・ふつうのホスト名だけ。IP アドレス・手元の名前は断る） */
+function publicHttps(u) {
+  let x;
+  try { x = new URL(u); } catch { return null; }
+  if (x.protocol !== 'https:' || x.username || x.password || (x.port && x.port !== '443')) return null;
+  const h = x.hostname.toLowerCase();
+  if (!h.includes('.') || /^[\d.]+$/.test(h) || h.includes(':') || h.startsWith('[') || /(^|\.)(localhost|local|internal|lan|home|arpa|test|invalid|example)$/.test(h)) return null;
+  x.hash = '';
+  return x.href;
+}
+/** HTML から読める文を取り出す（行ごと。空の行と同じ行の続きはまとめる） */
+function termsText(html) {
+  const ent = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®', yen: '¥', hellip: '…', mdash: '—', ndash: '–', laquo: '«', raquo: '»', middot: '·' };
+  let t = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|noscript|svg|template|iframe|head|nav|footer|form|button|select)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/?(p|div|section|article|main|header|h[1-6]|li|ul|ol|dl|dt|dd|tr|table|blockquote|pre|hr|aside|figure|figcaption)\b[^>]*>/gi, '\n')
+    .replace(/<(td|th)\b[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === '#') { const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ''; }
+      return ent[e.toLowerCase()] ?? m;
+    });
+  const out = [];
+  for (let l of t.split(/\r?\n/)) {
+    l = l.replace(/[\s\u3000]+/g, ' ').trim();
+    if (l && l !== out[out.length - 1]) out.push(l);
+  }
+  return out.join('\n').slice(0, TERMS_MAX_TEXT);
+}
+/** 規約のページを取ってくる（転送は 3 回まで、2 MB まで、15 秒まで） */
+async function fetchTerms(u) {
+  let cur = publicHttps(u);
+  if (!cur) throw new Error('https:// で始まる公開のアドレスを入力してください');
+  for (let hop = 0; hop < 4; hop++) {
+    const r = await fetch(cur, { redirect: 'manual', headers: { 'user-agent': 'YahiboStudio-MediaBrowser/1 (+https://yahibostudio.pages.dev/media/)', accept: 'text/html,text/plain;q=0.9' }, signal: AbortSignal.timeout(15000) });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
+      cur = publicHttps(new URL(r.headers.get('location'), cur).href);
+      if (!cur) throw new Error('転送先のアドレスを取りに行けません');
+      continue;
+    }
+    if (!r.ok) throw new Error('ページを取れませんでした（' + r.status + '）');
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (ct && !/text\/(html|plain)|application\/xhtml/.test(ct)) throw new Error('文のページではありません');
+    const reader = r.body.getReader(), parts = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      n += value.length;
+      if (n > TERMS_MAX_BYTES) { reader.cancel(); throw new Error('ページが大きすぎます'); }
+      parts.push(value);
+    }
+    const buf = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { buf.set(p, o); o += p.length; }
+    const head = new TextDecoder('latin1').decode(buf.slice(0, 4096));
+    const cs = (/charset=["']?([\w-]+)/i.exec(ct) || /<meta[^>]+charset=["']?([\w-]+)/i.exec(head) || [])[1] || 'utf-8';
+    let html;
+    try { html = new TextDecoder(cs.toLowerCase()).decode(buf); } catch { html = new TextDecoder('utf-8').decode(buf); }
+    const title = ((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const text = ct.includes('text/plain') ? termsText(html.replace(/</g, '&lt;')) : termsText(html);
+    if (!text) throw new Error('ページから文を取り出せませんでした');
+    return { url: cur, title, text };
+  }
+  throw new Error('転送が多すぎます');
+}
+async function mediaTerms(req, db, pid, act, url) {
+  if (!acctPid(pid)) return json({ error: 'ログインしてください' }, 401);
+  const q = url.searchParams;
+  if (req.method === 'GET') {
+    const sc = await termsScope(db, pid, q.get('scope') || '', false);
+    if (sc.err) return sc.err;
+    // GET /api/media/terms?scope=：サイトごとの最新（一覧の表示）
+    if (!act && !q.get('site')) {
+      const rows = (await db.prepare('SELECT site, MAX(at) AS at, COUNT(*) AS n FROM media_terms WHERE scope = ? GROUP BY site').bind(sc.scope).all()).results;
+      const out = [];
+      for (const r of rows) {
+        const l = await db.prepare('SELECT id, hash FROM media_terms WHERE scope = ? AND site = ? AND at = ?').bind(sc.scope, r.site, r.at).first();
+        out.push({ site: r.site, at: r.at, n: r.n, id: l && l.id, hash: l && l.hash });
+      }
+      return json({ latest: out });
+    }
+    const site = q.get('site');
+    if (!isId(site)) return json({ error: '形が違います' }, 400);
+    // GET /api/media/terms?scope=&site=：そのサイトの写しの一覧（文なし）
+    if (!act) {
+      const rows = (await db.prepare('SELECT id, at, url, hash, len, by FROM media_terms WHERE scope = ? AND site = ? ORDER BY at DESC').bind(sc.scope, site).all()).results;
+      return json({ copies: rows });
+    }
+    // GET /api/media/terms/<写しの ID>?scope=&site=：文つき
+    if (!isId(act)) return json({ error: '形が違います' }, 400);
+    const r = await db.prepare('SELECT id, at, url, hash, len, by, text FROM media_terms WHERE scope = ? AND site = ? AND id = ?').bind(sc.scope, site, act).first();
+    return r ? json({ copy: r }) : json({ error: 'ありません' }, 404);
+  }
+  // POST /api/media/terms/fetch {scope, site, url, save}：取ってきて、前の写しと比べる。save のときだけ保存する
+  if (req.method !== 'POST' || act !== 'fetch') return json({ error: 'ありません' }, 404);
+  const b = await req.json().catch(() => null);
+  if (!b || !isId(b.site) || typeof b.url !== 'string' || b.url.length > 2000) return json({ error: '形が違います' }, 400);
+  const sc = await termsScope(db, pid, b.scope || '', !!b.save);
+  if (sc.err) return sc.err;
+  let got;
+  try { got = await fetchTerms(b.url); } catch (e) { return json({ error: (e && e.name === 'TimeoutError') ? 'ページの応答がありませんでした' : (e && e.message) || 'ページを取れませんでした' }, 502); }
+  const hash = await sha(got.text);
+  const last = await db.prepare('SELECT id, at, hash FROM media_terms WHERE scope = ? AND site = ? ORDER BY at DESC LIMIT 1').bind(sc.scope, b.site).first();
+  const changed = !!last && last.hash !== hash;
+  if (!b.save || (last && last.hash === hash)) return json({ saved: false, same: !!last && !changed, changed, hash, title: got.title, len: got.text.length, last: last || null });
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM media_terms WHERE scope = ? AND site = ?').bind(sc.scope, b.site).first();
+  if (n.n >= TERMS_PER_SITE) return json({ error: '写しが多すぎます' }, 409);
+  const id = 't' + rnd(11, 'abcdefghijkmnpqrstuvwxyz23456789'), at = Date.now();
+  await db.prepare('INSERT INTO media_terms (scope, site, id, at, url, hash, len, text, by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(sc.scope, b.site, id, at, got.url, hash, got.text.length, got.text, pid).run();
+  return json({ saved: true, changed, copy: { id, at, url: got.url, hash, len: got.text.length, by: pid }, title: got.title, last: last || null });
+}
+
 function acctPid(pid) { return pid.startsWith('ms_') || pid.startsWith('ya_'); }
 
 // ID トークンの鍵（Microsoft・Google）
@@ -682,6 +811,8 @@ export async function onRequest(ctx) {
   if (seg[0] === 'account' && seg.length <= 2) return accountApi(req, db, pid, seg[1] || '');
   // Media Browser：自分の素材サイト（Yahibo アカウントだけ）
   if (seg[0] === 'media' && seg[1] === 'sites' && seg.length <= 3) return mediaSites(req, db, pid, seg[2] || '');
+  // Media Browser：規約の写し（GET 一覧・GET 1 件・POST 取ってくる）
+  if (seg[0] === 'media' && seg[1] === 'terms' && seg.length <= 3) return mediaTerms(req, db, pid, seg[2] || '', new URL(req.url));
   // プロジェクトの一覧・作成・参加
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
   if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));
