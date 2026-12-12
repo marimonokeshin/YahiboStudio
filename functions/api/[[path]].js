@@ -39,6 +39,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS idents_pid ON idents (pid)',
   // Scenario Writer の保存先のクラウド（MatsukoEditor の docs/account-plan.md の段階 5）。中身は置かない。
   // prov：od（OneDrive）・gd（Google ドライブ）。fid：クラウドのファイルの ID。owner：保存する人（設定した管理者）
+  // デスクトップ版の Portal へのログインの受け渡し（ブラウザーでログイン → デスクトップ版が受け取る）。h：受け渡しのコードの sha。10 分で使えなくなる
+  'CREATE TABLE IF NOT EXISTS desks (h TEXT PRIMARY KEY, pid TEXT NOT NULL, prov TEXT, exp INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -613,8 +615,33 @@ export async function onRequest(ctx) {
     await db.prepare('DELETE FROM sessions WHERE h = ?').bind(await sha(req.headers.get('x-tok') || '')).run();
     return json({ ok: true });
   }
+  // デスクトップ版：受け渡しのコードで、ログインを受け取る（まだなら wait）。受け取ると、新しいログイン（セッション）を作り、コードは使えなくする
+  if (route === 'desk' && req.method === 'GET') {
+    const c = new URL(req.url).searchParams.get('c') || '';
+    if (!/^[A-Za-z0-9]{32,64}$/.test(c)) return json({ error: 'コードが正しくありません' }, 400);
+    const h = await sha(c);
+    const r = await db.prepare('SELECT pid, prov, exp FROM desks WHERE h = ?').bind(h).first();
+    if (!r) return json({ wait: true });
+    await db.prepare('DELETE FROM desks WHERE h = ?').bind(h).run();
+    if (r.exp < Date.now()) return json({ error: '時間が過ぎました。もう一度ログインしてください' }, 410);
+    const tok = rnd(40, 'abcdefghijkmnpqrstuvwxyz23456789');
+    await db.prepare('INSERT INTO sessions (h, pid, created) VALUES (?, ?, ?)').bind(await sha(tok), r.pid, Date.now()).run();
+    const a = await ensureAccount(db, r.pid);
+    return json({ pid: r.pid, tok, name: (a && a.name) || '', email: (a && a.email) || '', prov: r.prov || '' });
+  }
   const pid = await who(req, db);
   if (!pid) return json({ error: 'この端末を確かめられませんでした' }, 401);
+  // ブラウザー（ログインしている人）：デスクトップ版にログインを渡す
+  if (route === 'desk' && req.method === 'POST') {
+    if (!acctPid(pid)) return json({ error: 'ログインしていません' }, 401);
+    const b = await req.json().catch(() => ({}));
+    const c = String(b.code || '');
+    if (!/^[A-Za-z0-9]{32,64}$/.test(c)) return json({ error: 'コードが正しくありません' }, 400);
+    const prov = b.prov === 'google' ? 'google' : b.prov === 'ms' ? 'ms' : '';
+    await db.prepare('DELETE FROM desks WHERE exp < ?').bind(Date.now()).run();
+    await db.prepare('INSERT INTO desks (h, pid, prov, exp) VALUES (?, ?, ?, ?) ON CONFLICT(h) DO NOTHING').bind(await sha(c), pid, prov, Date.now() + 600000).run();
+    return json({ ok: true });
+  }
 
   // Yahibo アカウント：GET・POST /api/account（表示名・クラウド）、POST /api/account/unlink（ログインの方法の解除）
   if (seg[0] === 'account' && seg.length <= 2) return accountApi(req, db, pid, seg[1] || '');
