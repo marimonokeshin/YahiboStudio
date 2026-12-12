@@ -139,8 +139,8 @@
   var GAUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
   function b64u(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function here() { return location.origin + location.pathname; }
-  /* Entra・Google に登録するリダイレクト URI。Microsoft は /auth/（小さなページ。/scenario/ に値を渡す）、Google は /scenario/ */
-  var REDIR = location.origin + '/auth/', GREDIR = location.origin + '/scenario/';
+  /* Entra・Google に登録するリダイレクト URI。Microsoft・Google とも /auth/（小さなページ。/scenario/ に値を渡す） */
+  var REDIR = location.origin + '/auth/', GREDIR = REDIR;
   function okRet(ret) { return typeof ret === 'string' && /^\/[^\/\\]/.test(ret) ? ret : ''; }
   /* ログインの画面（Portal）を開く。ret：ログインのあとに戻る場所（このサイトの中のパス） */
   function login(ret) {
