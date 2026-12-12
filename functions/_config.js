@@ -1,7 +1,7 @@
 // 公開の設定（秘密の値ではない）
 // Microsoft Entra の「アプリの登録」で出る「アプリケーション (クライアント) ID」を入れる。
 // Pages の環境変数 MS_CLIENT_ID があれば、そちらを使う。空のときは、ログインのボタンを出さない
-export const CLIENT_ID = '';
+export const CLIENT_ID = 'd39c6fc5-046e-495c-82ee-925331746176';
 
 // Google Cloud の「OAuth クライアント ID」（ウェブ アプリケーション。….apps.googleusercontent.com）。
 // Pages の環境変数 GOOGLE_CLIENT_ID があれば、そちらを使う。空のときは、Google でログインのボタンを出さない

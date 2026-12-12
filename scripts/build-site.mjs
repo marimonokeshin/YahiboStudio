@@ -301,6 +301,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // Google Search Console などの所有権の確認のファイル（site/verify/ に置いたものを、そのまま公開する）
   const vd = join(root, 'site', 'verify');
   if (existsSync(vd)) for (const n of readdirSync(vd)) if (/^[\w.-]+\.(html|txt|xml)$/.test(n)) copyFileSync(join(vd, n), join(pub, n));
+  // ログインの戻り先（/auth/）
+  mkdirSync(join(pub, 'auth'), { recursive: true });
+  copyFileSync(join(root, 'site', 'auth', 'index.html'), join(pub, 'auth', 'index.html'));
   copyFileSync(join(root, 'site', 'site.css'), join(pub, 'site.css'));
   copyFileSync(join(root, 'site', 'site.js'), join(pub, 'site.js'));
   copyFileSync(join(root, 'site', 'logo', 'favicon.svg'), join(pub, 'favicon.svg'));

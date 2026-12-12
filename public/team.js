@@ -139,8 +139,8 @@
   var GAUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
   function b64u(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function here() { return location.origin + location.pathname; }
-  /* Entra・Google に登録するリダイレクト URI は 1 つ（このサイトの /scenario/） */
-  var REDIR = location.origin + '/scenario/';
+  /* Entra・Google に登録するリダイレクト URI。Microsoft は /auth/（小さなページ。/scenario/ に値を渡す）、Google は /scenario/ */
+  var REDIR = location.origin + '/auth/', GREDIR = location.origin + '/scenario/';
   function okRet(ret) { return typeof ret === 'string' && /^\/[^\/\\]/.test(ret) ? ret : ''; }
   /* ログインの画面（Portal）を開く。ret：ログインのあとに戻る場所（このサイトの中のパス） */
   function login(ret) {
@@ -154,7 +154,7 @@
     ret = okRet(ret);
     try { sessionStorage.setItem('ysw.auth', JSON.stringify({ prov: prov, ver: ver, st: st, nonce: nonce, back: location.search, ret: ret, link: !!link })); } catch (e) {}
     if (prov === 'google') {
-      var g = new URLSearchParams({ client_id: CFG.googleId, response_type: 'id_token', redirect_uri: REDIR, response_mode: 'fragment', scope: 'openid email profile', state: st, nonce: nonce, prompt: 'select_account' });
+      var g = new URLSearchParams({ client_id: CFG.googleId, response_type: 'id_token', redirect_uri: GREDIR, response_mode: 'fragment', scope: 'openid email profile', state: st, nonce: nonce, prompt: 'select_account' });
       location.assign(GAUTH + '?' + g.toString());
       return;
     }
