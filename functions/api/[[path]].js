@@ -583,13 +583,24 @@ async function mediaTerms(req, db, pid, act, url) {
     return r ? json({ copy: r }) : json({ error: 'ありません' }, 404);
   }
   // POST /api/media/terms/fetch {scope, site, url, save}：取ってきて、前の写しと比べる。save のときだけ保存する
-  if (req.method !== 'POST' || act !== 'fetch') return json({ error: 'ありません' }, 404);
+  // POST /api/media/terms/save {scope, site, url, html}：デスクトップ版がアプリの中で開いたページの HTML を送る（MB3）。文の取り出しは fetch と同じ
+  if (req.method !== 'POST' || (act !== 'fetch' && act !== 'save')) return json({ error: 'ありません' }, 404);
   const b = await req.json().catch(() => null);
   if (!b || !isId(b.site) || typeof b.url !== 'string' || b.url.length > 2000) return json({ error: '形が違います' }, 400);
+  if (act === 'save') { b.save = true; if (typeof b.html !== 'string' || !b.html || b.html.length > 2000000) return json({ error: '形が違います' }, 400); }
   const sc = await termsScope(db, pid, b.scope || '', !!b.save);
   if (sc.err) return sc.err;
   let got;
-  try { got = await fetchTerms(b.url); } catch (e) { return json({ error: (e && e.name === 'TimeoutError') ? 'ページの応答がありませんでした' : (e && e.message) || 'ページを取れませんでした' }, 502); }
+  if (act === 'save') {
+    const u = publicHttps(b.url);
+    if (!u) return json({ error: 'https:// で始まる公開のアドレスのページだけを保存できます' }, 400);
+    const text = termsText(b.html);
+    if (!text) return json({ error: 'ページから文を取り出せませんでした' }, 422);
+    const title = ((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(b.html) || [])[1] || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    got = { url: u, title, text };
+  } else {
+    try { got = await fetchTerms(b.url); } catch (e) { return json({ error: (e && e.name === 'TimeoutError') ? 'ページの応答がありませんでした' : (e && e.message) || 'ページを取れませんでした' }, 502); }
+  }
   const hash = await sha(got.text);
   const last = await db.prepare('SELECT id, at, hash FROM media_terms WHERE scope = ? AND site = ? ORDER BY at DESC LIMIT 1').bind(sc.scope, b.site).first();
   const changed = !!last && last.hash !== hash;
