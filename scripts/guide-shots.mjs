@@ -38,7 +38,7 @@ function loadPlaywright() {
 /* アプリが変わったか：3 つのアプリの HTML と、この手順のファイルから作る値 */
 function appsHash() {
   const h = createHash('sha256');
-  for (const f of ['app/index.html', 'scenario/index.html', 'editor/index.html']) h.update(readFileSync(join(pub, f)));
+  for (const f of ['app/index.html', 'scenario/index.html', 'editor/index.html', 'media/index.html']) h.update(readFileSync(join(pub, f)));
   h.update(readFileSync(fileURLToPath(import.meta.url)));
   return h.digest('hex').slice(0, 16);
 }
@@ -69,6 +69,7 @@ async function newPage(browser, opt, { store = {} } = {}) {
     const u = new URL(r.request().url());
     if (u.pathname === '/api/ping') return r.fulfill({ json: { ok: true, clientId: 'guide' } });
     if (u.pathname === '/api/projects') return r.fulfill({ json: { projects: PROJECTS } });
+    if (u.pathname.startsWith('/api/media/')) return r.fulfill({ json: mediaApi(u) });
     if (u.pathname.startsWith('/api/')) return r.fulfill({ status: 404, json: { error: 'guide' } });
     // Scenario Writer は、サーバーにつながないテストモードで開く（見本のプロジェクトが入る）
     if (u.pathname === '/team.js' || u.pathname === '/collab.js') return r.fulfill({ body: '', contentType: 'text/javascript' });
@@ -83,6 +84,26 @@ async function newPage(browser, opt, { store = {} } = {}) {
 }
 
 const wait = (p, ms) => p.waitForTimeout(ms);
+
+/* Media Browser の見本：素材サイトと規約の写し */
+const MB_SITES = [
+  { id: 'dova', name: 'DOVA-SYNDROME', url: 'https://dova-s.jp/', kinds: ['music'], terms: 'https://dova-s.jp/_contents/license/', credit: 'BGM：DOVA-SYNDROME', memo: 'クレジットは概要欄に書く' },
+  { id: 'kouka', name: '効果音ラボ', url: 'https://soundeffect-lab.info/', kinds: ['se'], terms: 'https://soundeffect-lab.info/agreement/', credit: '効果音：効果音ラボ' },
+  { id: 'otolo', name: 'OtoLogic', url: 'https://otologic.jp/', kinds: ['se', 'music'], terms: 'https://otologic.jp/free/license.html', credit: 'OtoLogic（CC BY 4.0）' },
+  { id: 'irasu', name: 'いらすとや', url: 'https://www.irasutoya.com/', kinds: ['image'], terms: 'https://www.irasutoya.com/p/terms.html' },
+  { id: 'pexels', name: 'Pexels', url: 'https://www.pexels.com/ja-jp/', kinds: ['video', 'image'], terms: 'https://www.pexels.com/ja-jp/license/' },
+];
+const MB_OLD = ['利用規約', '1. 素材は、商用・非商用を問わず無料で使えます。', '2. クレジットの表記は任意です。', '3. 素材そのものの再配布は禁止します。', '4. 公序良俗に反する使い方は禁止します。', '5. この規約は予告なく変わることがあります。'].join('\n');
+const MB_NEW = ['利用規約', '1. 素材は、商用・非商用を問わず無料で使えます。', '2. 動画で使うときは、概要欄にクレジットを表記してください。', '3. 素材そのものの再配布は禁止します。', '4. 公序良俗に反する使い方は禁止します。', '5. AI の学習に使うことは禁止します。', '6. この規約は予告なく変わることがあります。'].join('\n');
+function mediaApi(u) {
+  const p = u.pathname.slice('/api/media/'.length), site = u.searchParams.get('site');
+  if (p === 'sites') return { sites: MB_SITES.map((x, i) => ({ id: x.id, data: { ...x, created: NOW - (i + 1) * 864e5 } })) };
+  if (p === 'terms' && !site) return { latest: [{ site: 'dova', at: NOW - 2 * 864e5, id: 't2', hash: 'b' }, { site: 'kouka', at: NOW - 9 * 864e5, id: 't3', hash: 'c' }] };
+  if (p === 'terms') return { copies: site === 'dova' ? [{ id: 't2', at: NOW - 2 * 864e5, len: MB_NEW.length }, { id: 't1', at: NOW - 40 * 864e5, len: MB_OLD.length }] : site === 'kouka' ? [{ id: 't3', at: NOW - 9 * 864e5, len: 1840 }] : [] };
+  if (p.startsWith('terms/fetch')) return { changed: false };
+  if (p.startsWith('terms/')) return { copy: { text: p === 'terms/t1' ? MB_OLD : MB_NEW } };
+  return {};
+}
 
 /* ---------- Portal ---------- */
 async function portal(browser, shot) {
@@ -216,11 +237,30 @@ async function editor(browser, shot, link) {
   await p.context().close();
 }
 
+/* ---------- Yahibo Media Browser（Web 版） ---------- */
+async function media(browser, shot) {
+  const login = { 'ymb.seen': '1', 'ymb.chk': JSON.stringify({ 'me|dova': NOW, 'me|kouka': NOW }), 'ysw.team': JSON.stringify({ pid: 'ya_guide', tok: 't', name: '山田 太郎', email: 'taro@example.jp' }) };
+  let p = await newPage(browser, { viewport: { width: 1440, height: 900 } }, { store: login });
+  await p.goto(HOST + '/media/'); await wait(p, 1500);
+  await p.click('[data-a=sel][data-v=dova]'); await wait(p, 800);
+  await shot(p, 'mb-home');
+  await shot(p, 'mb-diff', async () => { await p.locator('[data-a=cmp]').first().click(); await wait(p, 800); });
+  await p.context().close();
+  p = await newPage(browser, { viewport: { width: 1440, height: 900 } }, { store: login });
+  await p.goto(HOST + '/media/'); await wait(p, 1500);
+  await shot(p, 'mb-rec', async () => { await p.click('[data-a=rec]'); await wait(p, 400); });
+  await p.context().close();
+  p = await newPage(browser, { ...devices().iphone }, { store: login });
+  await p.goto(HOST + '/media/'); await wait(p, 1500);
+  await shot(p, 'mb-phone');
+  await p.context().close();
+}
+
 let PW;
 const devices = () => ({ iphone: PW.devices['iPhone 13'] });
 
 async function main() {
-  for (const f of ['app/index.html', 'scenario/index.html', 'editor/index.html']) if (!existsSync(join(pub, f))) throw new Error('public/' + f + ' がありません（先に同期でアプリを取ってくる）');
+  for (const f of ['app/index.html', 'scenario/index.html', 'editor/index.html', 'media/index.html']) if (!existsSync(join(pub, f))) throw new Error('public/' + f + ' がありません（先に同期でアプリを取ってくる）');
   mkdirSync(out, { recursive: true });
   const hash = appsHash(), hf = join(out, '.apps');
   if (args.includes('--need')) { console.log('need=' + (existsSync(hf) && readFileSync(hf, 'utf8').trim() === hash ? 0 : 1)); return; }
@@ -253,6 +293,7 @@ async function main() {
   await step('Portal', () => portal(browser, shot));
   const link = await step('Scenario Writer', () => scenario(browser, shot));
   await step('Matsuko Editor', () => editor(browser, shot, link));
+  await step('Media Browser', () => media(browser, shot));
   await browser.close();
   console.log(`guide-shots: ${made.length} 枚を撮りました`);
   if (failed.length) {

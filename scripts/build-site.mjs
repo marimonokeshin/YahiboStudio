@@ -219,6 +219,7 @@ function guide() {
 /* ---------- 使い方：アプリごとの詳しいページ（中身は scripts/guide-content.mjs、画像は site/guide/img/） ---------- */
 function gicon(k) {
   if (k === 'po') return PO;
+  if (k === 'mb') return '<span class="lg mb" aria-hidden="true">B</span>';
   return k === 'sw' ? '<span class="lg sw" aria-hidden="true">S</span>' : '<span class="lg me" aria-hidden="true">M</span>';
 }
 function gimg(name, alt, cls = '') {
@@ -307,5 +308,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   copyFileSync(join(root, 'site', 'logo', 'favicon-192.png'), join(pub, 'favicon-192.png'));
   copyFileSync(join(root, 'site', 'logo', 'apple-touch-icon.png'), join(pub, 'apple-touch-icon.png'));
   copyFileSync(join(root, 'site', 'logo', 'matsuko-editor.png'), join(pub, 'matsuko-editor.png'));
+  copyFileSync(join(root, 'site', 'logo', 'media-browser.png'), join(pub, 'media-browser.png'));
   console.log('build-site: public/index.html・public/downloads/index.html・public/guide/index.html' + (rel ? `（${rel.ver}）` : '（リリースなし）'));
 }
