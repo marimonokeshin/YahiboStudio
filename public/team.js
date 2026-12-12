@@ -144,6 +144,7 @@
   function okRet(ret) { return typeof ret === 'string' && /^\/[^\/\\]/.test(ret) ? ret : ''; }
   /* ログインの画面（Portal）を開く。ret：ログインのあとに戻る場所（このサイトの中のパス） */
   function login(ret) {
+    if (window.__yswApp === 'desktop') { deskLogin(); return Promise.resolve(); }
     ret = okRet(ret) || (location.pathname + location.search);
     location.assign(location.origin + '/app/?login=1&ret=' + encodeURIComponent(ret));
     return Promise.resolve();
@@ -162,6 +163,74 @@
       var p = new URLSearchParams({ client_id: CFG.clientId, response_type: 'code', redirect_uri: REDIR, response_mode: 'query', scope: 'openid profile email', state: st, nonce: nonce, code_challenge: b64u(h), code_challenge_method: 'S256', prompt: 'select_account' });
       location.assign(AUTH + 'authorize?' + p.toString());
     });
+  }
+  /* デスクトップ版の Scenario Writer の窓：ログインはいつものブラウザーでして、受け渡しのコード（/api/desk）で受け取る。
+     Google はアプリの中のログインを断るため。受け取ったログインは、デスクトップ版の Portal とも共有する（/__ysw/acct） */
+  function deskCode(c) { var x = c.slice(0, 6).toUpperCase(); return x.slice(0, 3) + '-' + x.slice(3); }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function deskLogin() {
+    var ps = [];
+    if (CFG.clientId) ps.push(['ms', 'Microsoft']);
+    if (CFG.googleId) ps.push(['google', 'Google']);
+    var old = document.getElementById('ysw-desk'); if (old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'ysw-desk';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:14px system-ui,sans-serif';
+    var box = document.createElement('div');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'ログイン');
+    box.style.cssText = 'background:#fff;color:#1d1d1f;border-radius:12px;padding:22px;width:min(340px,calc(100vw - 32px));box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px';
+    ov.appendChild(box); document.body.appendChild(ov);
+    var B = 'padding:9px 12px;border-radius:8px;border:1px solid #c9c9cf;background:#fff;color:inherit;font:inherit;cursor:pointer';
+    var P = B + ';background:#1473e6;border-color:#1473e6;color:#fff';
+    var code = '', prov = '', timer = 0;
+    function close() { clearTimeout(timer); code = ''; ov.remove(); }
+    function pick(err) {
+      code = ''; clearTimeout(timer);
+      box.innerHTML = '<h2 style="margin:0 0 4px;font-size:17px">ログイン</h2>' +
+        ps.map(function (p) { return '<button type="button" data-p="' + p[0] + '" style="' + P + '">' + p[1] + ' でログイン</button>'; }).join('') +
+        (ps.length ? '' : '<div>サーバーにつながりません</div>') +
+        '<div role="alert" style="color:#d7373f;min-height:1em">' + esc(err || '') + '</div>' +
+        '<button type="button" data-x style="' + B + '">キャンセル</button>';
+    }
+    function openB() { window.open(location.origin + '/app/?desk=' + code + '&prov=' + prov, '_blank'); }
+    function wait(p) {
+      prov = p; code = rnd(40);
+      openB();
+      box.innerHTML = '<h2 style="margin:0 0 4px;font-size:17px">ログイン</h2>' +
+        '<div role="status" style="color:#6e6e73">ブラウザーでログインしています…</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;background:#f2f2f5;border-radius:8px"><span style="font-size:12px;color:#6e6e73">確認コード</span><b style="font-size:24px;letter-spacing:.12em">' + deskCode(code) + '</b></div>' +
+        '<div role="alert" style="color:#d7373f;min-height:1em"></div>' +
+        '<button type="button" data-r style="' + B + '">ブラウザーをもう一度開く</button>' +
+        '<button type="button" data-x style="' + B + '">キャンセル</button>';
+      poll(code, Date.now() + 600000);
+    }
+    function poll(c, end) {
+      timer = setTimeout(function () {
+        if (code !== c) return;
+        if (Date.now() > end) { pick('時間が過ぎました。もう一度ログインしてください'); return; }
+        fetch('/api/desk?c=' + c, { cache: 'no-store' }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (code !== c) return;
+            if (r.status === 410) { pick(j.error || '時間が過ぎました'); return; }
+            if (!r.ok || j.wait || !j.pid || !j.tok) { poll(c, end); return; }
+            ID = { pid: j.pid, tok: j.tok, name: j.name || '', email: j.email || '', ms: true, prov: j.prov || prov };
+            try { localStorage.setItem('ysw.team', JSON.stringify(ID)); localStorage.setItem('ysw.desklast', j.tok); } catch (e) {}
+            close();
+            /* デスクトップ版の Portal と共有する（Rust がこの移動を止めて受け取る） */
+            location.href = location.origin + '/__ysw/acct?d=' + encodeURIComponent(JSON.stringify({ pid: ID.pid, tok: ID.tok, name: ID.name, email: ID.email, prov: ID.prov }));
+            setTimeout(function () { location.reload(); }, 300);
+          });
+        }, function () { if (code === c) poll(c, end); });
+      }, 2000);
+    }
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-x')) close();
+      else if (t.hasAttribute('data-r')) openB();
+      else if (t.getAttribute('data-p')) wait(t.getAttribute('data-p'));
+    });
+    ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    pick();
+    var f = box.querySelector('button'); if (f) f.focus();
   }
   function logout() {
     return api('logout', {}).catch(function () {}).then(function () {
