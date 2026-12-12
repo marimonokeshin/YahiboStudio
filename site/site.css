@@ -154,3 +154,9 @@ a{color:inherit;text-decoration:none}
   .big .bs{width:100%}
   .foot .wrap{gap:24px}
 }
+
+/* プライバシーポリシー・利用規約 */
+.legal .lgl-date{color:var(--tx2);font-size:13px;margin:0 0 10px}
+.legal .lgl-lead{line-height:1.8;margin:0 0 8px}
+.legal .gd p a,.legal .gdl a,.legal .lgl a{color:var(--ac)}
+.lgl{margin:0 0 12px;padding-left:1.3em;color:var(--tx2);line-height:1.8}
