@@ -46,6 +46,9 @@ const SCHEMA = [
   // Media Browser の規約の写し（scope は u/<アカウント> か p/<プロジェクト>。文は同じなら保存しない）
   'CREATE TABLE IF NOT EXISTS media_terms (scope TEXT NOT NULL, site TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, url TEXT NOT NULL, hash TEXT NOT NULL, len INTEGER NOT NULL, text TEXT NOT NULL, by TEXT, PRIMARY KEY (scope, site, id))',
   'CREATE INDEX IF NOT EXISTS media_terms_at ON media_terms (scope, site, at)',
+  // デスクトップ版へのクラウドのログインの受け渡し（MatsukoEditor の docs/cloud-sync-plan.md の段階 3）。
+  // data はブラウザーが暗号にしたもの（鍵はアドレスの # にだけあり、サーバーには届かない）。h：コードの sha。10 分で消す・1 回読んだら消す
+  'CREATE TABLE IF NOT EXISTS handoffs (h TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -816,6 +819,24 @@ export async function onRequest(ctx) {
     return json({ ok: true });
   }
   // デスクトップ版：受け渡しのコードで、ログインを受け取る（まだなら wait）。受け取ると、新しいログイン（セッション）を作り、コードは使えなくする
+  if (route === 'handoff') {
+    const c = req.method === 'GET' ? new URL(req.url).searchParams.get('c') || '' : '';
+    if (req.method === 'POST') {
+      let b = null;
+      try { b = await req.json(); } catch (e) {}
+      if (!b || !/^[A-Za-z0-9]{32,64}$/.test(b.c || '') || typeof b.d !== 'string' || !/^[A-Za-z0-9_-]{16,12000}$/.test(b.d)) return json({ error: '受け渡しの形が違います' }, 400);
+      await db.prepare('DELETE FROM handoffs WHERE exp < ?').bind(Date.now()).run();
+      await db.prepare('INSERT INTO handoffs (h, data, exp) VALUES (?, ?, ?) ON CONFLICT(h) DO NOTHING').bind(await sha(b.c), b.d, Date.now() + 600000).run();
+      return json({ ok: true });
+    }
+    if (req.method !== 'GET' || !/^[A-Za-z0-9]{32,64}$/.test(c)) return json({ error: 'コードが正しくありません' }, 400);
+    const h = await sha(c);
+    const r = await db.prepare('SELECT data, exp FROM handoffs WHERE h = ?').bind(h).first();
+    if (!r) return json({ wait: true });
+    await db.prepare('DELETE FROM handoffs WHERE h = ?').bind(h).run();
+    if (r.exp < Date.now()) return json({ error: '時間が過ぎました。もう一度ログインしてください' }, 410);
+    return json({ d: r.data });
+  }
   if (route === 'desk' && req.method === 'GET') {
     const c = new URL(req.url).searchParams.get('c') || '';
     if (!/^[A-Za-z0-9]{32,64}$/.test(c)) return json({ error: 'コードが正しくありません' }, 400);
