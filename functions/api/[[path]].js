@@ -769,6 +769,28 @@ async function accountApi(req, db, pid, sub) {
   return json({ error: 'ありません' }, 404);
 }
 
+/** Google のトークンの受け渡し（クライアント シークレットを足して Google に送るだけ。D1 には何も書かない） */
+async function gtoken(req, env, gid) {
+  const sec = env.GOOGLE_CLIENT_SECRET || '';
+  if (!sec || !gid) return json({ error: 'nosecret' }, 501);
+  const b = await req.json().catch(() => ({}));
+  const p = new URLSearchParams({ client_id: gid, client_secret: sec });
+  const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 4096;
+  if (str(b.code) && str(b.verifier)) {
+    p.set('grant_type', 'authorization_code'); p.set('code', b.code); p.set('code_verifier', b.verifier);
+    p.set('redirect_uri', new URL(req.url).origin + '/auth/');
+  } else if (str(b.refresh_token)) {
+    p.set('grant_type', 'refresh_token'); p.set('refresh_token', b.refresh_token);
+  } else return json({ error: 'bad' }, 400);
+  let r, j;
+  try {
+    r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: p.toString() });
+    j = await r.json().catch(() => ({}));
+  } catch (e) { return json({ error: 'network' }, 502); }
+  if (!r.ok || !j.access_token) return json({ error: j.error || 'token', desc: j.error_description || '' }, r.status >= 400 && r.status < 500 ? 400 : 502);
+  return json({ access_token: j.access_token, expires_in: j.expires_in || 3600, refresh_token: j.refresh_token || '', scope: j.scope || '', id_token: j.id_token || '' });
+}
+
 export async function onRequest(ctx) {
   const { request: req, env, params } = ctx;
   CORS = cors(req);
@@ -780,7 +802,10 @@ export async function onRequest(ctx) {
   const clientId = env.MS_CLIENT_ID || CLIENT_ID;
   const googleId = env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID || '';
   // gkey：Google Picker の API キー（ブラウザで使う公開の値。Cloudflare Pages の環境変数 GOOGLE_API_KEY。なくても動かす）
-  if (route === 'ping') return json({ ok: !!db, v: 4, clientId, googleId, gkey: env.GOOGLE_API_KEY || '', ws: !!env.ROOM });
+  // gcode：Google のログインを長く保てるか（クライアント シークレットがあるか。値は出さない）
+  if (route === 'ping') return json({ ok: !!db, v: 4, clientId, googleId, gkey: env.GOOGLE_API_KEY || '', ws: !!env.ROOM, gcode: !!(env.GOOGLE_CLIENT_SECRET && googleId) });
+  // Google ドライブのログイン：コードと更新の鍵を、Google の鍵（アクセストークン）に換える。受け渡しだけで、何も保存しない
+  if (route === 'gtoken' && req.method === 'POST') return gtoken(req, env, googleId);
   if (!db) return json({ error: 'D1 のデータベース（DB）がつながっていません' }, 503);
   await setup(db);
   // WebSocket：ブラウザーはヘッダーを付けられないので、チケットで確かめる
