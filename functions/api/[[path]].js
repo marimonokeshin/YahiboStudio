@@ -41,6 +41,8 @@ const SCHEMA = [
   // prov：od（OneDrive）・gd（Google ドライブ）。fid：クラウドのファイルの ID。owner：保存する人（設定した管理者）
   // デスクトップ版の Portal へのログインの受け渡し（ブラウザーでログイン → デスクトップ版が受け取る）。h：受け渡しのコードの sha。10 分で使えなくなる
   'CREATE TABLE IF NOT EXISTS desks (h TEXT PRIMARY KEY, pid TEXT NOT NULL, prov TEXT, exp INTEGER NOT NULL)',
+  // Yahibo Media Browser：自分の素材サイトの一覧（MatsukoEditor の docs/media-browser-plan.md）。data：サイトの情報の JSON（小さい）
+  'CREATE TABLE IF NOT EXISTS media_sites (pid TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (pid, id))',
   'CREATE TABLE IF NOT EXISTS stores (pj TEXT PRIMARY KEY, prov TEXT NOT NULL, fid TEXT, name TEXT, owner TEXT NOT NULL, email TEXT, saved INTEGER, at INTEGER NOT NULL)',
 ];
 let ready = false;
@@ -179,6 +181,8 @@ function canWrite(me, pid, path, op, data, old) {
     return roles(me).some((r) => r !== VIEWER);
   }
   if (c === 'log') return op === 'add';
+  // Media Browser のプロジェクトの素材サイト（media/sites/<id>）：管理者・企画担当
+  if (c === 'media') return admin || has(me, '企画担当');
   return admin;
 }
 
@@ -437,6 +441,37 @@ async function toRoom(req, db, id) {
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 const b64uJson = (s) => JSON.parse(new TextDecoder().decode(b64u(s)));
 // ログインした人の ID（sessions で確かめる。端末の合い言葉では名乗れない）
+// ---------- Media Browser：自分の素材サイト ----------
+// GET /api/media/sites → { sites: [{ id, data, at }] }
+// POST /api/media/sites { id, data } → 足す・書き換える
+// POST /api/media/sites/delete { id } → 削除（画面で確かめてからの操作だけ）
+const MEDIA_MAX = 500, MEDIA_DOC = 6000;
+async function mediaSites(req, db, pid, act) {
+  if (!acctPid(pid)) return json({ error: 'ログインしてください' }, 401);
+  if (req.method === 'GET' && !act) {
+    const rows = (await db.prepare('SELECT id, data, at FROM media_sites WHERE pid = ? ORDER BY at').bind(pid).all()).results;
+    return json({ sites: rows.map((r) => ({ id: r.id, at: r.at, data: JSON.parse(r.data) })) });
+  }
+  if (req.method !== 'POST') return json({ error: 'ありません' }, 404);
+  const b = await req.json().catch(() => null);
+  if (!b || !isId(b.id)) return json({ error: '形が違います' }, 400);
+  if (act === 'delete') {
+    await db.prepare('DELETE FROM media_sites WHERE pid = ? AND id = ?').bind(pid, b.id).run();
+    return json({ ok: true });
+  }
+  if (act) return json({ error: 'ありません' }, 404);
+  const data = JSON.stringify(b.data);
+  if (!b.data || typeof b.data !== 'object' || data.length > MEDIA_DOC) return json({ error: '形が違います' }, 400);
+  const old = await db.prepare('SELECT 1 FROM media_sites WHERE pid = ? AND id = ?').bind(pid, b.id).first();
+  if (!old) {
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM media_sites WHERE pid = ?').bind(pid).first();
+    if (n.n >= MEDIA_MAX) return json({ error: '素材サイトが多すぎます' }, 409);
+  }
+  const at = Date.now();
+  await db.prepare('INSERT INTO media_sites (pid, id, data, at) VALUES (?, ?, ?, ?) ON CONFLICT(pid, id) DO UPDATE SET data = excluded.data, at = excluded.at').bind(pid, b.id, data, at).run();
+  return json({ ok: true, at });
+}
+
 function acctPid(pid) { return pid.startsWith('ms_') || pid.startsWith('ya_'); }
 
 // ID トークンの鍵（Microsoft・Google）
@@ -645,6 +680,8 @@ export async function onRequest(ctx) {
 
   // Yahibo アカウント：GET・POST /api/account（表示名・クラウド）、POST /api/account/unlink（ログインの方法の解除）
   if (seg[0] === 'account' && seg.length <= 2) return accountApi(req, db, pid, seg[1] || '');
+  // Media Browser：自分の素材サイト（Yahibo アカウントだけ）
+  if (seg[0] === 'media' && seg[1] === 'sites' && seg.length <= 3) return mediaSites(req, db, pid, seg[2] || '');
   // プロジェクトの一覧・作成・参加
   if (route === 'projects' && req.method === 'GET') return json({ projects: await listProjects(db, pid) });
   if (route === 'projects' && req.method === 'POST') return json(await createProject(db, pid, await req.json().catch(() => ({}))));

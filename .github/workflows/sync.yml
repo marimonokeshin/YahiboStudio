@@ -34,8 +34,10 @@ jobs:
           raw src/yahibo-portal.html "$RUNNER_TEMP/portal.html"
           raw src/yahibo-scenario-writer.html "$RUNNER_TEMP/sw.html"
           raw src/matsuko-editor.html "$RUNNER_TEMP/editor.html"
-          mkdir -p public/app public/editor
+          raw src/yahibo-media.html "$RUNNER_TEMP/media.html"
+          mkdir -p public/app public/editor public/media
           cp "$RUNNER_TEMP/portal.html" public/app/index.html
+          cp "$RUNNER_TEMP/media.html" public/media/index.html
           node scripts/wrap-scenario.mjs "$RUNNER_TEMP/sw.html" public/scenario/index.html
           node scripts/wrap-editor.mjs "$RUNNER_TEMP/editor.html" public/editor/index.html
           for f in manifest.webmanifest apple-touch-icon.png favicon-32.png icon-192.png icon-512.png icon-maskable-512.png; do

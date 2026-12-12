@@ -54,8 +54,8 @@ const MARK = TILE.replace('<svg ', '<svg class="mk" aria-hidden="true" focusable
 const PO = '<span class="lg ys" aria-hidden="true">' + TILE.replace('<svg ', '<svg focusable="false" ') + '</span>';
 /* サイトの URL（検索エンジン用の canonical・サイトマップ） */
 const SITE = 'https://yahibostudio.pages.dev';
-/* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/） */
-const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/privacy/', '/terms/'];
+/* サイトマップに載せるページ（アプリは /app/・/scenario/・/editor/・/media/） */
+const PAGES = () => ['/', '/downloads/', '/guide/', ...GUIDES.map((g) => '/guide/' + g.slug + '/'), '/app/', '/scenario/', '/editor/', '/media/', '/privacy/', '/terms/'];
 /* アプリのページの検索結果の説明 */
 const APPS = [
   ['app', 'Yahibo Studio のアプリとプロジェクトの入り口です。アプリを開く、プロジェクトを作成する、招待コードで参加する、ログインする、アプリとしてインストールする、をまとめて行えます。'],
@@ -93,7 +93,7 @@ ${ICON}
 ${body}
 <footer class="foot"><div class="wrap">
   <div><b>Yahibo Studio</b>© Yahibo Studio</div>
-  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/app/">Yahibo Studio Portal</a></div>
+  <div><b>アプリ</b><a href="/scenario/">Scenario Writer</a><a href="/editor/">Matsuko Editor</a><a href="/media/">Media Browser</a><a href="/app/">Yahibo Studio Portal</a></div>
   <div><b>サポート</b><a href="/guide/">使い方</a><a href="/downloads/">ダウンロード</a><a href="${REL_PAGE}">リリースノート</a></div>
   <div><b>開発</b><a href="${GITHUB}">GitHub</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a></div>
 </div></footer>
